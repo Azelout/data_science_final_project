@@ -484,6 +484,7 @@ dependencies = [
     { name = "plotly" },
     { name = "ruff" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "statsmodels" },
 ]
 
@@ -498,6 +499,7 @@ requires-dist = [
     { name = "plotly", specifier = ">=7.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scipy", specifier = ">=1.18.1" },
     { name = "statsmodels", specifier = ">=0.15.0" },
 ]
 
