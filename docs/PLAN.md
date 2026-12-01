@@ -10,32 +10,36 @@ Deadline: last lab session (date to add).
 - uv, Ruff and the dependencies (plotly, dash, mlxtend, scikit-learn, statsmodels, jupyter) are set up.
 - The teacher validated the dataset. The GitHub repository is still private: make it public before the deadline (at step 5 at the latest).
 - First commit done (notebook, CSV files, plan, uv config). `README.md` is still empty.
+- Step 2 done: 1307 of the 1337 lots kept (28 robusta, 1 lot with no country, 1 Central America lot removed). `dataset/robusta_data_cleaned.csv` is downloaded by the notebook and must be committed with the other CSV files.
+- Step 3a done: quality profile per origin and per processing method (class mix, mean score), plus Wilson intervals, Kruskal-Wallis test, taste heatmap and method per origin. `scipy` added as a dependency.
 
 ## Steps
 
-| Step | Task | Points | Content |
-|---|---|---|---|
-| 0 | Before starting | | Teacher validates the dataset. Add the dependencies (plotly, dash, mlxtend, scikit-learn, statsmodels, jupyter). First commit with the CSV files. Check that the GitHub repository is public |
-| 1 | Load and explore | 2 | `load_data` (join the 2 CSV files on `lot_id`), markdown description of the dataset, `explore_data` (shape, types, missing values, range of each variable) |
-| 2 | Preprocessing | avoids -2 | One function per decision (altitude, moisture, `harvest_year`, Presidential merged into Exemplary, 10 wrong countries, 28 robusta lots, missing `color`). Each decision explained in markdown |
-| 3a | Grouping query | 1 | Mean score and share of each quality class per country and per processing method |
-| 3b | Frequent patterns | 2 | Apriori or FP-Growth on country, variety, processing method, altitude band and quality class. Keep the rules that lead to a quality class, with support, confidence and lift |
-| 3c | Temporal query | 2 | Mean score and class mix per `grading_year`, simple forecast (linear trend or Holt smoothing) for 2019 and 2020, with its limits |
-| 3d | Spatial query | 2 | Table of country centroids, clustering (KMeans or DBSCAN) on position and quality profile, Plotly map |
-| Review 1 | Check | | Check the function headers, the markdown of each indicator and the writing rules against the grading rules |
-| 4 | Dash dashboard | 2 | Team names, dataset name, one view per query. A setting so the notebook runs without blocking on the server. HTML export in `presentation/` (no evidence = -2) |
-| 5 | README and GitHub | 1 | Goal, team, dataset, install with uv, repository structure, main results |
-| Review 2 | Check | | Check the whole project against the grading rules (notebook, dashboard, README, repository) |
-| 6 | Slides and demo | 8 | 5-minute talk, `Ouabdesselam_slides.pdf`. Every member must be ready for the Q&A, because the teacher picks the presenter |
-| 7 | Bonus, second dataset | +1 | USDA PSD (coffee production per country and year), only when everything else is done |
-| Final review | Check and upload | | Last check against the grading rules, then upload the notebook, slides and dashboard to DVLC |
+Each step has a detailed file in `docs/steps/` (points, functions, markdown, indicators, pitfalls, Q&A). Start with `docs/steps/README.md`.
+
+| Step | Task | Points | Content | Detail |
+|---|---|---|---|---|
+| 0 | Before starting | | Teacher validates the dataset. Add the dependencies (plotly, dash, mlxtend, scikit-learn, statsmodels, jupyter). First commit with the CSV files. Check that the GitHub repository is public | [step_0_before_starting.md](steps/step_0_before_starting.md) |
+| 1 | Load and explore | 2 | `load_data` (join the 2 CSV files on `lot_id`), markdown description of the dataset, `explore_data` (shape, types, missing values, range of each variable) | [step_1_load_and_explore.md](steps/step_1_load_and_explore.md) |
+| 2 | Preprocessing | avoids -2 | One function per decision (altitude, moisture, `harvest_year`, Presidential merged into Exemplary, 10 wrong countries, 28 robusta lots, missing `color`). Each decision explained in markdown | [step_2_preprocessing.md](steps/step_2_preprocessing.md) |
+| 3a | Grouping query | 1 | Mean score and share of each quality class per country and per processing method | [step_3a_grouping_query.md](steps/step_3a_grouping_query.md) |
+| 3b | Frequent patterns | 2 | Apriori or FP-Growth on country, variety, processing method, altitude band and quality class. Keep the rules that lead to a quality class, with support, confidence and lift | [step_3b_frequent_patterns.md](steps/step_3b_frequent_patterns.md) |
+| 3c | Temporal query | 2 | Mean score and class mix per `grading_year`, simple forecast (linear trend or Holt smoothing) for 2019 and 2020, with its limits | [step_3c_temporal_query.md](steps/step_3c_temporal_query.md) |
+| 3d | Spatial query | 2 | Table of country centroids, clustering (KMeans or DBSCAN) on position and quality profile, Plotly map | [step_3d_spatial_query.md](steps/step_3d_spatial_query.md) |
+| Review 1 | Check | | Check the function headers, the markdown of each indicator and the writing rules against the grading rules | [review_1.md](steps/review_1.md) |
+| 4 | Dash dashboard | 2 | Team names, dataset name, one view per query. A setting so the notebook runs without blocking on the server. HTML export in `presentation/` (no evidence = -2) | [step_4_dashboard.md](steps/step_4_dashboard.md) |
+| 5 | README and GitHub | 1 | Goal, team, dataset, install with uv, repository structure, main results | [step_5_readme_and_github.md](steps/step_5_readme_and_github.md) |
+| Review 2 | Check | | Check the whole project against the grading rules (notebook, dashboard, README, repository) | [review_2.md](steps/review_2.md) |
+| 6 | Slides and demo | 8 | 5-minute talk, `Ouabdesselam_slides.pdf`. Every member must be ready for the Q&A, because the teacher picks the presenter | [step_6_slides_and_demo.md](steps/step_6_slides_and_demo.md) |
+| 7 | Bonus, second dataset | +1 | USDA PSD (coffee production per country and year), only when everything else is done | [step_7_second_dataset.md](steps/step_7_second_dataset.md) |
+| Final review | Check and upload | | Last check against the grading rules, then upload the notebook, slides and dashboard to DVLC | [final_review.md](steps/final_review.md) |
 
 ## Checklist
 
 - [ ] 0. Dataset validated, dependencies, first commit, public repository (only the public repository is left)
 - [x] 1. Load and explore
-- [ ] 2. Preprocessing
-- [ ] 3a. Grouping query
+- [x] 2. Preprocessing
+- [x] 3a. Grouping query
 - [ ] 3b. Frequent patterns
 - [ ] 3c. Temporal query
 - [ ] 3d. Spatial query
@@ -49,6 +53,7 @@ Deadline: last lab session (date to add).
 
 ## How we work
 
+- Creativity is what the grade rewards (PDF, section 5). This plan is a minimum: at each step, do what it asks, then go as far as possible. Each file of `docs/steps/` has a "Going further" section with ideas, and any other idea is welcome if every member can explain it.
 - One step at a time. After each function, a short explanation of the choice, another possible option and one question the teacher could ask. Then Ruff and a full run of the notebook.
 - Each member can own one query (3a to 3d), know it well and explain it to the others.
 - The queries (7 pts) and the presentation (8 pts) are three quarters of the grade. The dashboard stays simple and reuses the figures of the queries.
