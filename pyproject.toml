@@ -62,6 +62,7 @@ ignore = [
     "line-too-long",                      # E501: handled by the formatter
     "invalid-argument-name",              # N803: capital letters in argument names (X, X_train)
     "non-lowercase-variable-in-function", # N806: capital letters in local variables
+    "collection-literal-concatenation",   # RUF005: `["a"] + b` is easier to read than `["a", *b]`
 ]
 # No "D" (docstrings): the assignment asks for comment headers above each function instead
 # (# Function to ... / # Input: ... / # Output: ...). Ruff cannot check them: review them by hand.
