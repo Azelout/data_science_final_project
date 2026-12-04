@@ -1,0 +1,76 @@
+[project]
+name = "data-science-final-project"
+version = "0.1.0"
+description = "KDD analysis and Dash dashboard on the CQI specialty coffee dataset"
+readme = "README.md"
+authors = [
+    { name = "Azel Ouabdesselam" },
+    { name = "Arthur Belloc" },
+    { name = "Thomas Pautras" },
+    { name = "Vladimir Varenne-Welnovski" },
+]
+requires-python = ">=3.14"
+dependencies = [
+    "dash>=4.5.2",
+    "jupyter>=1.1.1",
+    "kagglehub>=1.0.3",
+    "mlxtend>=0.25.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "plotly>=7.2.0",
+    "ruff>=0.17.6",
+    "scikit-learn>=1.9.1",
+    "statsmodels>=0.15.0",
+]
+
+[tool.uv]
+package = false
+
+# Ruff: linter and formatter, adapted to the rules of docs/Final_project.pdf.
+# The config is in this file (not in ~/.config) so every team member uses the same rules.
+# Check: uv run ruff check .   Fix: uv run ruff check --fix .   Format: uv run ruff format .
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+preview = true # experimental rules and formatting; the version is fixed by uv.lock
+fix = false    # `ruff check` only reports; use `--fix` to correct
+
+[tool.ruff.lint]
+select = [
+    "F",    # Pyflakes: real errors (unused imports or variables, undefined names)
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "I",    # isort: sorted imports (the notebook has one import cell, right after the team members)
+    "B",    # flake8-bugbear: common bugs
+    "UP",   # pyupgrade: modern syntax
+    "RUF",  # Ruff rules
+    "C4",   # comprehensions
+    "SIM",  # simplifications
+    "N",    # pep8-naming
+    "RET",  # consistent return statements (every function must give a clear output)
+    "PTH",  # pathlib instead of os.path
+    "ARG",  # unused function arguments (only the parameters that are needed)
+    "NPY",  # NumPy
+    "PD",   # pandas
+    "PERF", # performance
+    "ERA",  # commented-out code: the graded notebook must only contain explanation comments
+    "ICN",  # standard import aliases: pd, np, px, go (the assignment example has a typo: `numpy as ny`)
+    "C90",  # complexity: small functions that any team member can explain in the demo
+]
+ignore = [
+    "line-too-long",                      # E501: handled by the formatter
+    "invalid-argument-name",              # N803: capital letters in argument names (X, X_train)
+    "non-lowercase-variable-in-function", # N806: capital letters in local variables
+]
+# No "D" (docstrings): the assignment asks for comment headers above each function instead
+# (# Function to ... / # Input: ... / # Output: ...). Ruff cannot check them: review them by hand.
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.flake8-import-conventions.extend-aliases]
+"plotly.express" = "px"
+"plotly.graph_objects" = "go"
+
+[tool.ruff.format]
+quote-style = "double"
