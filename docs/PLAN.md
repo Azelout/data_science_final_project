@@ -13,6 +13,7 @@ Deadline: last lab session (date to add).
 - Step 2 done: 1307 of the 1337 lots kept (28 robusta, 1 lot with no country, 1 Central America lot removed). `dataset/robusta_data_cleaned.csv` is downloaded by the notebook and must be committed with the other CSV files.
 - Step 3a done: quality profile per origin and per processing method (class mix, mean score), plus Wilson intervals, Kruskal-Wallis test, taste heatmap and method per origin. `scipy` added as a dependency.
 - Step 3b done: Apriori on country, variety, processing, altitude band and class (40 items). Thresholds changed from the step file after testing (support 0.01, confidence 0.1, strong rule = lift >= 1.2, because 0.02 / 0.3 gives no Exemplary rule). Plus Wilson interval of the lift, rules on two periods (2010-2013 vs 2014-2018) and an FP-Growth check.
+- Step 3c done: yearly table, linear trend (OLS), Holt, mean of the past years and last value, backtest on 2016-2017, forecast 2019-2020. No real trend (slope -0.12 points per year, p = 0.41). The baselines beat the trend methods in the backtest (MAE 0.48 vs 1.13), so the dashboard shows the mean of the past years (82.5, interval 80.4 to 84.7) as the main forecast. Going further: slope robustness, mean adjusted for the mix of origins, origin mix per year, forecast of the Exemplary share (the linear trend goes below 0 %). New imports `statsmodels.formula.api as smf` and `Holt`.
 
 ## Steps
 
@@ -42,7 +43,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - [x] 2. Preprocessing
 - [x] 3a. Grouping query
 - [x] 3b. Frequent patterns
-- [ ] 3c. Temporal query
+- [x] 3c. Temporal query
 - [ ] 3d. Spatial query
 - [ ] Review 1
 - [ ] 4. Dash dashboard and HTML export
