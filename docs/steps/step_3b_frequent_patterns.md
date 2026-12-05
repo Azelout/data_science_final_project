@@ -42,6 +42,8 @@ Each lot becomes a "basket" of items written `column=value`.
 
 ## Choosing the thresholds
 
+> Result of the run: `min_support=0.02` and `min_confidence=0.3` give no rule toward Exemplary (Ethiopia has 25 Exemplary lots, a support of 0.019, and a confidence of 0.3 needs a lift of 3.7 for a class of 8.1 %). The notebook uses `min_support=0.01`, `min_confidence=0.1` and keeps the strong rules with `lift >= 1.2`. The table of `compare_thresholds` shows the numbers.
+
 - Exemplary is about 8 % of the lots. With `min_support=0.02`, a rule needs at least about 26 lots, so rules about Exemplary can still appear. With 0.05 they disappear.
 - Try 2 or 3 values and write in the markdown how many rules each one gives. Keep the one that gives a readable number of rules (10 to 40).
 - `max_len=3` keeps rules short (2 conditions and the class), which is easier to read and to explain.
@@ -81,9 +83,9 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] Item table, rules table and one figure in the notebook
-- [ ] Markdown with the transformation, the thresholds and the three measures, then the interpretation with numbers from the output
-- [ ] Ruff clean, full run OK
+- [x] Item table, rules table and one figure in the notebook
+- [x] Markdown with the transformation, the thresholds and the three measures, then the interpretation with numbers from the output
+- [x] Ruff clean, full run OK
 
 ## Other options to mention if asked
 

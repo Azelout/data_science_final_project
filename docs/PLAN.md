@@ -12,6 +12,7 @@ Deadline: last lab session (date to add).
 - First commit done (notebook, CSV files, plan, uv config). `README.md` is still empty.
 - Step 2 done: 1307 of the 1337 lots kept (28 robusta, 1 lot with no country, 1 Central America lot removed). `dataset/robusta_data_cleaned.csv` is downloaded by the notebook and must be committed with the other CSV files.
 - Step 3a done: quality profile per origin and per processing method (class mix, mean score), plus Wilson intervals, Kruskal-Wallis test, taste heatmap and method per origin. `scipy` added as a dependency.
+- Step 3b done: Apriori on country, variety, processing, altitude band and class (40 items). Thresholds changed from the step file after testing (support 0.01, confidence 0.1, strong rule = lift >= 1.2, because 0.02 / 0.3 gives no Exemplary rule). Plus Wilson interval of the lift, rules on two periods (2010-2013 vs 2014-2018) and an FP-Growth check.
 
 ## Steps
 
@@ -40,7 +41,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - [x] 1. Load and explore
 - [x] 2. Preprocessing
 - [x] 3a. Grouping query
-- [ ] 3b. Frequent patterns
+- [x] 3b. Frequent patterns
 - [ ] 3c. Temporal query
 - [ ] 3d. Spatial query
 - [ ] Review 1
