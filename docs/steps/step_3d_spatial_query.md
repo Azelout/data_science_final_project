@@ -77,9 +77,9 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] Centroid table, profile table, choice of k, cluster summary and map in the notebook
-- [ ] Markdown with the method, the indicators and the interpretation with numbers from the output
-- [ ] Ruff clean, full run OK
+- [x] Centroid table, profile table, choice of k, cluster summary and map in the notebook
+- [x] Markdown with the method, the indicators and the interpretation with numbers from the output
+- [x] Ruff clean, full run OK
 
 ## Other options to mention if asked
 
