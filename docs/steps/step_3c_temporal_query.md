@@ -77,9 +77,9 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] Yearly table, forecast table, backtest table and two figures in the notebook
-- [ ] Markdown before (method), indicators described, limits cell, interpretation with numbers from the output
-- [ ] Ruff clean, full run OK
+- [x] Yearly table, forecast table, backtest table and two figures in the notebook
+- [x] Markdown before (method), indicators described, limits cell, interpretation with numbers from the output
+- [x] Ruff clean, full run OK
 
 ## Other options to mention if asked
 
