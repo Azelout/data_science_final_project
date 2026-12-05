@@ -14,6 +14,7 @@ Deadline: last lab session (date to add).
 - Step 3a done: quality profile per origin and per processing method (class mix, mean score), plus Wilson intervals, Kruskal-Wallis test, taste heatmap and method per origin. `scipy` added as a dependency.
 - Step 3b done: Apriori on country, variety, processing, altitude band and class (40 items). Thresholds changed from the step file after testing (support 0.01, confidence 0.1, strong rule = lift >= 1.2, because 0.02 / 0.3 gives no Exemplary rule). Plus Wilson interval of the lift, rules on two periods (2010-2013 vs 2014-2018) and an FP-Growth check.
 - Step 3c done: yearly table, linear trend (OLS), Holt, mean of the past years and last value, backtest on 2016-2017, forecast 2019-2020. No real trend (slope -0.12 points per year, p = 0.41). The baselines beat the trend methods in the backtest (MAE 0.48 vs 1.13), so the dashboard shows the mean of the past years (82.5, interval 80.4 to 84.7) as the main forecast. Going further: slope robustness, mean adjusted for the mix of origins, origin mix per year, forecast of the Exemplary share (the linear trend goes below 0 %). New imports `statsmodels.formula.api as smf` and `Holt`.
+- Step 3d done: country centroids written in the notebook (Google DSPL countries table, Hawaii from its states table), origin profile (23 of 35 origins with at least 5 lots, 1286 lots), KMeans on latitude, longitude, mean score, share of Exemplary and mean altitude (scaled). k = 4 (elbow, silhouette 0.316, k = 6 has a cluster of 1 origin). `n_init=100` instead of 10, because 10 starts give the main solution in only 25 % of 20 seeds (90 % with 100). Clusters: East Africa (Ethiopia, Kenya, Uganda, mean 84.61, 38.6 % Exemplary), tropical belt Specialty (9 origins), Asia (6), north of Central America with many Commercial lots (Mexico, Honduras, Nicaragua, Haiti, Hawaii). Going further: stability (ARI, agreement per origin), position only vs quality only, Ward with dendrogram, DBSCAN haversine (eps 1500 km), clustering on the six taste scores. New imports `ff`, `make_subplots`, `linkage`, `KMeans`, `AgglomerativeClustering`, `DBSCAN`, `silhouette_score`, `adjusted_rand_score`, `StandardScaler`. The maps need internet to draw the countries (Plotly loads them from its CDN).
 
 ## Steps
 
@@ -44,7 +45,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - [x] 3a. Grouping query
 - [x] 3b. Frequent patterns
 - [x] 3c. Temporal query
-- [ ] 3d. Spatial query
+- [x] 3d. Spatial query
 - [ ] Review 1
 - [ ] 4. Dash dashboard and HTML export
 - [ ] 5. README
