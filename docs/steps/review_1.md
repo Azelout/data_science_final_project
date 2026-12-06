@@ -15,41 +15,41 @@
 
 ### Functions
 
-- [ ] Every `def` has the three header lines just above it: `# Function ...`, `# Input: ...`, `# Output: ...`. No docstring instead.
-- [ ] Key lines have a comment that explains why, not what.
-- [ ] No analysis code outside functions, except constants and the main block.
-- [ ] No commented-out code.
-- [ ] All imports are in the single import cell.
+- [x] Every `def` has the three header lines just above it: `# Function ...`, `# Input: ...`, `# Output: ...`. No docstring instead.
+- [x] Key lines have a comment that explains why, not what.
+- [x] No analysis code outside functions, except constants and the main block.
+- [x] No commented-out code.
+- [x] All imports are in the single import cell.
 
 ### Indicators
 
 List every indicator of steps 3a to 3d and tick the markdown that describes it (what it represents, how it is calculated, how to read it).
 
-- [ ] 3a: number of lots, mean score, standard deviation, share of each class, max serious defects
-- [ ] 3b: support, confidence, lift, number of lots of a rule
-- [ ] 3c: lots and countries per year, yearly mean, yearly class share, slope, forecast, prediction interval, backtest error
-- [ ] 3d: origin profile, cluster, inertia, silhouette, cluster profile
+- [x] 3a: number of lots, mean score, standard deviation, share of each class, max serious defects
+- [x] 3b: support, confidence, lift, number of lots of a rule
+- [x] 3c: lots and countries per year, yearly mean, yearly class share, slope, forecast, prediction interval, backtest error
+- [x] 3d: origin profile, cluster, inertia, silhouette, cluster profile
 
 ### Decisions
 
-- [ ] Every cleaning decision of step 2 has its markdown (problem, evidence, decision, other option).
-- [ ] Every threshold is justified (10 lots, 5 lots, min support, altitude bands, 2800 m, 5 to 15 %).
+- [x] Every cleaning decision of step 2 has its markdown (problem, evidence, decision, other option).
+- [x] Every threshold is justified (10 lots, 5 lots, min support, altitude bands, 2800 m, 5 to 15 %).
 
 ### Numbers and charts
 
-- [ ] Every number written in markdown is the same as in the executed output.
-- [ ] Every chart has a title, axis labels and units, and the class colors are the same everywhere.
+- [x] Every number written in markdown is the same as in the executed output.
+- [x] Every chart has a title, axis labels and units, and the class colors are the same everywhere.
 
 ### Writing and structure
 
-- [ ] Writing rules of `CLAUDE.md` (no long dash, no semicolon, few colons, no bold, short B2 sentences).
-- [ ] Sections numbered in order (`## 1.`, `## 2.`, `### 3.1`, ...).
-- [ ] The main block calls every function in KDD order, with `# Step 1: ...` comments.
+- [x] Writing rules of `CLAUDE.md` (no long dash, no semicolon, few colons, no bold, short B2 sentences).
+- [x] Sections numbered in order (`## 1.`, `## 2.`, `### 3.1`, ...).
+- [x] The main block calls every function in KDD order, with `# Step 1: ...` comments.
 
 ### Tools
 
-- [ ] `uv run ruff check .` and `uv run ruff format --check .` give no error.
-- [ ] Full run with nbconvert works from a fresh kernel.
+- [x] `uv run ruff check .` and `uv run ruff format --check .` give no error.
+- [x] Full run with nbconvert works from a fresh kernel.
 
 ## Going further
 
@@ -59,5 +59,5 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] All boxes ticked, or each open problem written in `docs/PLAN.md` with who fixes it
-- [ ] One small commit per fix (for example "Add the header of plot_top_rules"), not one big "Review 1 fixes" commit
+- [x] All boxes ticked, or each open problem written in `docs/PLAN.md` with who fixes it
+- [x] One small commit per fix (for example "Add the header of plot_top_rules"), not one big "Review 1 fixes" commit
