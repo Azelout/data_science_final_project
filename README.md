@@ -21,3 +21,28 @@ Final project of the course Programming for Data Science, ESILV, taught by Hugo 
 - Arthur Belloc
 - Thomas Pautras
 - Vladimir Varenne-Welnovski
+
+## Dataset
+
+[Specialty Coffee Quality and Sensory Profiles (CQI)](https://www.kaggle.com/datasets/abdurrahmanhakanacar/specialty-coffee-quality-and-sensory-profiles-cqi), version 1, from Kaggle. The files are in `dataset/`. The notebook downloads them again with `kagglehub` only if they are missing.
+
+| File | Content |
+|---|---|
+| `coffee_production_lots.csv` | Origin and production data of each lot (country, region, altitude, variety, processing method, harvest year, grading year, moisture, defects, color) |
+| `coffee_sensory_evaluations.csv` | Cupping scores of each lot (10 scores out of 10, the total score out of 100 and the quality class) |
+| `robusta_data_cleaned.csv` | Robusta lots of the original CQI scrape, used to find the robusta lots of our dataset |
+
+The two Kaggle files have 1337 rows each. They are joined on `lot_id`, with exactly one row per lot in each file. This gives one table with 26 columns.
+
+The dataset has the three dimensions asked for the project.
+
+- Spatial (where): the country of origin (36 countries), the region and the altitude of the farm.
+- Temporal (when): the year the CQI graded the lot (`grading_year`, 2010 to 2018) and the year of the harvest.
+- Analytical (what): the production data and the cupping scores.
+
+After the preprocessing, 1307 of the 1337 lots are kept (97.8 %), from 35 origins. The 30 lots removed are 28 robusta lots, 1 lot with no country and 1 lot from "Central America".
+
+### Other sources
+
+- The robusta file comes from the original CQI scrape, in the repository [jldbc/coffee-quality-database](https://github.com/jldbc/coffee-quality-database) (MIT licence). The notebook downloads it into `dataset/` if it is missing.
+- The latitude and longitude of each country come from the countries table of the Google DSPL canonical datasets, and from its states table for Hawaii. They are written in the notebook (function `country_centroids`).
