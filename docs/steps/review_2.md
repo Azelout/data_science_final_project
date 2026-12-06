@@ -48,4 +48,4 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 ## Done when
 
 - [ ] All tests pass, or the open problems are in `docs/PLAN.md` with who fixes them
-- [ ] Commit "Review 2 fixes"
+- [ ] One small commit per fix, not one big "Review 2 fixes" commit

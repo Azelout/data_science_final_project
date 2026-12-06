@@ -77,3 +77,4 @@ The effort for the minimum follows the points. A step that gives 1 point should 
 - Every chart is a Plotly chart with a title, axis labels and units, so the dashboard can reuse it.
 - After each function: `uv run ruff check .`, `uv run ruff format .`, then a full run with `uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook.ipynb --output /tmp/check.ipynb`.
 - Writing rules of `CLAUDE.md` (no long dash, no semicolon, few colons, no bold, B2 English).
+- Commit often, in many small commits rather than one big commit at the end. One commit = one change (one function, one chart, one markdown cell or one fix), with a short message that says what it does (for example "Draw the clusters on a world map"). The notebook must still run after each commit. Small commits show the work of the team on GitHub, are easy to review, and one wrong change can be undone without losing the others.

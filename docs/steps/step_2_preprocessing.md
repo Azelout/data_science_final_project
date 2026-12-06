@@ -79,6 +79,7 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [x] 28 robusta lots found and removed, 10 wrong US lots fixed or removed, 1 lot without country removed
 - [x] The decision table and the result cell are in the notebook, with numbers from the output
 - [x] Ruff clean, full run OK
+- [x] Changes made in many small commits (one function, one chart or one markdown cell per commit), not one big commit
 
 ## Other options to mention if asked
 
