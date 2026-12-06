@@ -15,16 +15,14 @@
 | Ruff config in `pyproject.toml` | done |
 | First commit (notebook, CSV files, plan, uv config) | done |
 | Repository public on GitHub | to do |
-| Deadline date written in `docs/PLAN.md` | to do |
-| Every member can run the notebook on their own computer | to check |
+| Every member can run the notebook on their own computer | done |
 
 ## What to do
 
-1. Write the date of the last lab session in `docs/PLAN.md` (line "Deadline").
-2. Add the three other members as collaborators of the GitHub repository (Settings, Collaborators), so everyone can commit.
-3. Each member clones the repository, runs `uv sync`, then runs the notebook from top to bottom with `uv run jupyter lab`. This is the first rehearsal of the demo: the teacher can pick any member to run it.
-4. Make the repository public (Settings, General, Danger Zone, Change visibility). It can stay private while the work is in progress, but it must be public at step 5 at the latest.
-5. Open the link of the notebook header (`https://github.com/Azelout/data_science_final_project`) in a private browser window to check that it works without being logged in.
+1. Add the three other members as collaborators of the GitHub repository (Settings, Collaborators), so everyone can commit.
+2. Each member clones the repository, runs `uv sync`, then runs the notebook from top to bottom with `uv run jupyter lab`. This is the first rehearsal of the demo: the teacher can pick any member to run it.
+3. Make the repository public (Settings, General, Danger Zone, Change visibility). It can stay private while the work is in progress, but it must be public at step 5 at the latest.
+4. Open the link of the notebook header (`https://github.com/Azelout/data_science_final_project`) in a private browser window to check that it works without being logged in.
 
 ## Pitfalls
 
@@ -41,7 +39,6 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] Deadline date written in the plan
-- [ ] Every member has run the notebook once on their computer
+- [x] Every member has run the notebook once on their computer
 - [ ] Repository public, link checked in a private window
 - [x] Changes made in many small commits (one task per commit), not one big commit
