@@ -35,7 +35,7 @@ The demo uses the notebook uploaded to DVLC, maybe without the rest of the repos
 - [x] Everything of review 1 is still true (headers, indicators, decisions, writing, Ruff, full run)
 - [x] Dashboard: four names, dataset name, four views, HTML export up to date with the last run
 - [x] README: every section of step 5, numbers equal to the notebook
-- [ ] The notebook is saved with its outputs (the teacher can read it without running it)
+- [x] The notebook is saved with its outputs (the teacher can read it without running it)
 - [x] File names: `Ouabdesselam_notebook.ipynb`, `Ouabdesselam_slides.pdf`, `Ouabdesselam_dashboard.html`
 - [ ] Repository public, last commit pushed
 
