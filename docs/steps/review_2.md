@@ -32,11 +32,11 @@ The demo uses the notebook uploaded to DVLC, maybe without the rest of the repos
 
 ## Checklist
 
-- [ ] Everything of review 1 is still true (headers, indicators, decisions, writing, Ruff, full run)
-- [ ] Dashboard: four names, dataset name, four views, HTML export up to date with the last run
-- [ ] README: every section of step 5, numbers equal to the notebook
+- [x] Everything of review 1 is still true (headers, indicators, decisions, writing, Ruff, full run)
+- [x] Dashboard: four names, dataset name, four views, HTML export up to date with the last run
+- [x] README: every section of step 5, numbers equal to the notebook
 - [ ] The notebook is saved with its outputs (the teacher can read it without running it)
-- [ ] File names: `Ouabdesselam_notebook.ipynb`, `Ouabdesselam_slides.pdf`, `Ouabdesselam_dashboard.html`
+- [x] File names: `Ouabdesselam_notebook.ipynb`, `Ouabdesselam_slides.pdf`, `Ouabdesselam_dashboard.html`
 - [ ] Repository public, last commit pushed
 
 ## Going further
@@ -47,5 +47,5 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] All tests pass, or the open problems are in `docs/PLAN.md` with who fixes them
-- [ ] One small commit per fix, not one big "Review 2 fixes" commit
+- [x] All tests pass, or the open problems are in `docs/PLAN.md` with who fixes them
+- [x] One small commit per fix, not one big "Review 2 fixes" commit
