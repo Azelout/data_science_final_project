@@ -73,7 +73,8 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - If the dashboard changes, print the PDF again (open `127.0.0.1:8050`, print each tab, merge the 4 pages), so the PDF and the HTML show the same thing.
 - Test `JUPYTER_MODE = "external"` and `"inline"` on the computer of the demo, and keep the one that works best.
 - README. When `presentation/Ouabdesselam_slides.pdf` exists (step 6), turn the last line of "Deliverables" into a link and add the file to "Repository structure". If a number of the notebook changes, update "Main results". If the dashboard changes, take the two screenshots of `docs/images/` again.
-- The PowerShell command of the README ("Without the server") was not tested. A member with Windows should try it.
+- The PowerShell commands of the README ("Without uv" and "Without the server") were not tested. A member with Windows should try them.
+- `requirements.txt` is a copy of `uv.lock` for pip users (tested with pip and a full run on a fresh clone). After each `uv add` or `uv remove`, write it again with `uv export --format requirements-txt --no-hashes --no-dev -o requirements.txt` and commit it with `uv.lock`, so the two files never differ.
 
 ## Ideas to make each query stronger (review 1)
 
