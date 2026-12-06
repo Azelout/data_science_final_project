@@ -77,7 +77,7 @@ If the environment variable `RUN_DASHBOARD` is 0, the main block does not start 
 RUN_DASHBOARD=0 uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook.ipynb --output /tmp/check.ipynb
 ```
 
-On Windows, in PowerShell:
+The same check on Windows, in PowerShell.
 
 ```powershell
 $env:RUN_DASHBOARD = "0"
@@ -184,7 +184,7 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 
 ## Limits
 
-- Short time series. The grading years go from 2010 to 2018, so the forecast models are fitted on only 8 yearly means, and 2018 has only 6 lots. One year (2010) can change the sign of the trend, and the prediction intervals are about 4 points wide.
+- Short time series. The grading years go from 2010 to 2018, so the forecast models are fitted on only 8 yearly means, and 2018 has only 6 lots. One year (2010) can change the sign of the trend, and the 95 % prediction intervals are 4 to 6 points wide.
 - Non-random samples. Producers choose which lots they send to the CQI, and the origins graded change every year (10 in 2010, 23 in 2014). So the results describe the graded lots, not all the coffee of a country, and a change over time can be a change of the mix of origins.
 - Country centroids. The region is free text with 356 different values, and automatic geocoding placed some regions in the wrong country. So each origin is one point at the center of its country. Large countries such as Brazil, China or Mexico become one point, far from some of their coffee regions.
 - Links, not causes. A grouping or a rule shows that two things go together, not that one causes the other.
