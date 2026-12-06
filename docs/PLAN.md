@@ -15,6 +15,7 @@ Deadline: last lab session (date to add).
 - Step 3b done: Apriori on country, variety, processing, altitude band and class (40 items). Thresholds changed from the step file after testing (support 0.01, confidence 0.1, strong rule = lift >= 1.2, because 0.02 / 0.3 gives no Exemplary rule). Plus Wilson interval of the lift, rules on two periods (2010-2013 vs 2014-2018) and an FP-Growth check.
 - Step 3c done: yearly table, linear trend (OLS), Holt, mean of the past years and last value, backtest on 2016-2017, forecast 2019-2020. No real trend (slope -0.12 points per year, p = 0.41). The baselines beat the trend methods in the backtest (MAE 0.48 vs 1.13), so the dashboard shows the mean of the past years (82.5, interval 80.4 to 84.7) as the main forecast. Going further: slope robustness, mean adjusted for the mix of origins, origin mix per year, forecast of the Exemplary share (the linear trend goes below 0 %). New imports `statsmodels.formula.api as smf` and `Holt`.
 - Step 3d done: country centroids written in the notebook (Google DSPL countries table, Hawaii from its states table), origin profile (23 of 35 origins with at least 5 lots, 1286 lots), KMeans on latitude, longitude, mean score, share of Exemplary and mean altitude (scaled). k = 4 (elbow, silhouette 0.316, k = 6 has a cluster of 1 origin). `n_init=100` instead of 10, because 10 starts give the main solution in only 25 % of 20 seeds (90 % with 100). Clusters: East Africa (Ethiopia, Kenya, Uganda, mean 84.61, 38.6 % Exemplary), tropical belt Specialty (9 origins), Asia (6), north of Central America with many Commercial lots (Mexico, Honduras, Nicaragua, Haiti, Hawaii). Going further: stability (ARI, agreement per origin), position only vs quality only, Ward with dendrogram, DBSCAN haversine (eps 1500 km), clustering on the six taste scores. New imports `ff`, `make_subplots`, `linkage`, `KMeans`, `AgglomerativeClustering`, `DBSCAN`, `silhouette_score`, `adjusted_rand_score`, `StandardScaler`. The maps need internet to draw the countries (Plotly loads them from its CDN).
+- Review 1 done (2026-12-06, rubric-checker plus a full run). Fixed in small commits: 7 preprocessing steps (not 8), epsilon² 0.219 is a medium effect (scale of Mangiafico, rcompanion), taste gaps of 0.5 point at most, no more mention of the "step plan" or "step 7", descriptions of the columns of `describe_holt`, `count_items`, `compare_dbscan_eps`, `compare_feature_sets` and `compare_groupings`, reasons for the altitude bands, the 8 varieties, moisture 5 to 15 % (ICO resolution 420, export range 8 to 12.5 %), eps 1500 km, `min_samples=2` and the 20 % limit of the origin mix, decision to keep the high defect counts, axis titles of every chart, period colors that are not the class blues, no lambda or unpacking left, one-line headers, shorter sentences. `compare_dbscan_eps` now lists the origins of each group (`group_list`).
 
 ## Steps
 
@@ -46,7 +47,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - [x] 3b. Frequent patterns
 - [x] 3c. Temporal query
 - [x] 3d. Spatial query
-- [ ] Review 1
+- [x] Review 1
 - [ ] 4. Dash dashboard and HTML export
 - [ ] 5. README
 - [ ] Review 2
@@ -60,3 +61,16 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - One step at a time. After each function, a short explanation of the choice, another possible option and one question the teacher could ask. Then Ruff and a full run of the notebook.
 - Each member can own one query (3a to 3d), know it well and explain it to the others.
 - The queries (7 pts) and the presentation (8 pts) are three quarters of the grade. The dashboard stays simple and reuses the figures of the queries.
+
+## Open problems after review 1
+
+- The notebook is committed without outputs (every code cell has an empty output, even after "Save the notebook after a full run"). A grader who opens the file sees no table and no chart. Save it with its outputs before the upload to DVLC (final review). Who: the team leader, who uploads.
+- The yearly mean (query 3), the k-choice chart and the dendrogram (query 4) use the Specialty blue for data that is not a class. It is kept on purpose (one blue for "the main series"), but a member must be ready to explain it.
+- A few sentences still have 36 to 38 words (decision of the altitude check, limits of query 3, limits of query 4). Not a penalty, to shorten if there is time.
+
+## Ideas to make each query stronger (review 1)
+
+- 3a: a bootstrap interval of the mean score per origin, to show the uncertainty of the mean as well as the uncertainty of the Exemplary share.
+- 3b: the same rules without the country items, to see which production choices (method, altitude, variety) matter once the origin is left out.
+- 3c: test the forecast for 2019 to 2020 on real later lots (CQI 2022 to 2023 on Kaggle, same columns), as a check outside the training years.
+- 3d: run the clustering again with 10 lots per origin instead of 5, to show which clusters stay the same.
