@@ -16,6 +16,7 @@ Deadline: last lab session (date to add).
 - Step 3c done: yearly table, linear trend (OLS), Holt, mean of the past years and last value, backtest on 2016-2017, forecast 2019-2020. No real trend (slope -0.12 points per year, p = 0.41). The baselines beat the trend methods in the backtest (MAE 0.48 vs 1.13), so the dashboard shows the mean of the past years (82.5, interval 80.4 to 84.7) as the main forecast. Going further: slope robustness, mean adjusted for the mix of origins, origin mix per year, forecast of the Exemplary share (the linear trend goes below 0 %). New imports `statsmodels.formula.api as smf` and `Holt`.
 - Step 3d done: country centroids written in the notebook (Google DSPL countries table, Hawaii from its states table), origin profile (23 of 35 origins with at least 5 lots, 1286 lots), KMeans on latitude, longitude, mean score, share of Exemplary and mean altitude (scaled). k = 4 (elbow, silhouette 0.316, k = 6 has a cluster of 1 origin). `n_init=100` instead of 10, because 10 starts give the main solution in only 25 % of 20 seeds (90 % with 100). Clusters: East Africa (Ethiopia, Kenya, Uganda, mean 84.61, 38.6 % Exemplary), tropical belt Specialty (9 origins), Asia (6), north of Central America with many Commercial lots (Mexico, Honduras, Nicaragua, Haiti, Hawaii). Going further: stability (ARI, agreement per origin), position only vs quality only, Ward with dendrogram, DBSCAN haversine (eps 1500 km), clustering on the six taste scores. New imports `ff`, `make_subplots`, `linkage`, `KMeans`, `AgglomerativeClustering`, `DBSCAN`, `silhouette_score`, `adjusted_rand_score`, `StandardScaler`. The maps need internet to draw the countries (Plotly loads them from its CDN).
 - Review 1 done (2026-12-06, rubric-checker plus a full run). Fixed in small commits: 7 preprocessing steps (not 8), epsilon² 0.219 is a medium effect (scale of Mangiafico, rcompanion), taste gaps of 0.5 point at most, no more mention of the "step plan" or "step 7", descriptions of the columns of `describe_holt`, `count_items`, `compare_dbscan_eps`, `compare_feature_sets` and `compare_groupings`, reasons for the altitude bands, the 8 varieties, moisture 5 to 15 % (ICO resolution 420, export range 8 to 12.5 %), eps 1500 km, `min_samples=2` and the 20 % limit of the origin mix, decision to keep the high defect counts, axis titles of every chart, period colors that are not the class blues, no lambda or unpacking left, one-line headers, shorter sentences. `compare_dbscan_eps` now lists the origins of each group (`group_list`).
+- Step 4 done: Dash dashboard in section 3.8. Header with the four names, the dataset and the GitHub link, 4 key numbers, one tab per query. Callbacks: grouping by country or by method, origins compared on taste, rules filtered by class and minimum lift (table with a CSV download button), method of the map (KMeans, Ward, DBSCAN, taste), and a click on an origin of the map shows its profile and adds it to the taste comparison of the Grouping tab (linked views). The reading texts of the tabs are written from the tables, not typed by hand. The tables use `dash-ag-grid` (new dependency), because Dash 4 warns that `dash_table.DataTable` will be removed. The tables are shared with the callbacks through a `dcc.Store`. `RUN_DASHBOARD=0` skips the server, `JUPYTER_MODE = "external"` prints the link `127.0.0.1:8050`. Evidence: `presentation/Ouabdesselam_dashboard.html` (written by the main block at each run, plotly.js inside, 15 charts and 5 tables) and `presentation/Ouabdesselam_dashboard.pdf` (one page per tab, printed from the live app with headless Chrome, the address and the date at the bottom of each page).
 
 ## Steps
 
@@ -48,7 +49,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - [x] 3c. Temporal query
 - [x] 3d. Spatial query
 - [x] Review 1
-- [ ] 4. Dash dashboard and HTML export
+- [x] 4. Dash dashboard and HTML export
 - [ ] 5. README
 - [ ] Review 2
 - [ ] 6. Slides and Q&A preparation
@@ -67,6 +68,9 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - The notebook is committed without outputs (every code cell has an empty output, even after "Save the notebook after a full run"). A grader who opens the file sees no table and no chart. Save it with its outputs before the upload to DVLC (final review). Who: the team leader, who uploads.
 - The yearly mean (query 3), the k-choice chart and the dendrogram (query 4) use the Specialty blue for data that is not a class. It is kept on purpose (one blue for "the main series"), but a member must be ready to explain it.
 - A few sentences still have 36 to 38 words (decision of the altitude check, limits of query 3, limits of query 4). Not a penalty, to shorten if there is time.
+- The HTML export is written again at each run of the main block, with new random ids for the Plotly charts. So git always shows it as changed after a run. Commit it only when the dashboard really changes.
+- If the dashboard changes, print the PDF again (open `127.0.0.1:8050`, print each tab, merge the 4 pages), so the PDF and the HTML show the same thing.
+- Test `JUPYTER_MODE = "external"` and `"inline"` on the computer of the demo, and keep the one that works best.
 
 ## Ideas to make each query stronger (review 1)
 
