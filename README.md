@@ -46,3 +46,56 @@ After the preprocessing, 1307 of the 1337 lots are kept (97.8 %), from 35 origin
 
 - The robusta file comes from the original CQI scrape, in the repository [jldbc/coffee-quality-database](https://github.com/jldbc/coffee-quality-database) (MIT licence). The notebook downloads it into `dataset/` if it is missing.
 - The latitude and longitude of each country come from the countries table of the Google DSPL canonical datasets, and from its states table for Hawaii. They are written in the notebook (function `country_centroids`).
+
+## Installation
+
+The project uses [uv](https://docs.astral.sh/uv/) only, to install Python and the libraries. Install uv first with [its installation guide](https://docs.astral.sh/uv/getting-started/installation/), then run these commands.
+
+```bash
+git clone https://github.com/Azelout/data_science_final_project.git
+cd data_science_final_project
+uv sync
+```
+
+`uv sync` reads `.python-version` and `uv.lock`. It installs Python 3.14 if it is missing, then the exact versions of the libraries used by the team (pandas, numpy, plotly, dash, dash-ag-grid, mlxtend, scikit-learn, scipy, statsmodels, kagglehub, jupyter and ruff).
+
+## How to run
+
+### Notebook and dashboard
+
+1. Start Jupyter with `uv run jupyter lab`.
+2. Open `notebooks/Ouabdesselam_notebook.ipynb` and run all the cells (Run, then Run All Cells). A full run takes a few seconds.
+3. At the end, the main block starts the Dash server in the background and prints a link. Open http://127.0.0.1:8050/ in a browser. The notebook is not blocked while the server runs.
+
+To see the dashboard below the cell instead, set `JUPYTER_MODE = "inline"` in section 3.8 of the notebook. If port 8050 is already used (for example by another notebook), restart the kernel or change `DASHBOARD_PORT`.
+
+### Without the server
+
+If the environment variable `RUN_DASHBOARD` is 0, the main block does not start the server. We use this command to check that the notebook runs from top to bottom.
+
+```bash
+RUN_DASHBOARD=0 uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook.ipynb --output /tmp/check.ipynb
+```
+
+On Windows, in PowerShell:
+
+```powershell
+$env:RUN_DASHBOARD = "0"
+uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook.ipynb --output "$env:TEMP\check.ipynb"
+```
+
+### Internet
+
+- The CSV files are already in `dataset/`, so the notebook runs without internet. A missing file is downloaded again from Kaggle or GitHub.
+- The maps load the country borders from the Plotly website, so they need internet to draw the countries.
+
+### Code quality
+
+The code follows the [Ruff](https://docs.astral.sh/ruff/) rules written in `pyproject.toml` (Ruff reads the code cells of the notebook too).
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Ruff cannot check the comment header of each function (purpose, input and output), so we check them by hand.
