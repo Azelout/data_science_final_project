@@ -189,3 +189,10 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 - Country centroids. The region is free text with 356 different values, and automatic geocoding placed some regions in the wrong country. So each origin is one point at the center of its country. Large countries such as Brazil, China or Mexico become one point, far from some of their coffee regions.
 - Links, not causes. A grouping or a rule shows that two things go together, not that one causes the other.
 - Missing values that depend on the year. The processing method and the color are missing for all the 2010 lots, so these columns say more about the year of grading than about the coffee.
+
+## Deliverables
+
+- Notebook: [notebooks/Ouabdesselam_notebook.ipynb](notebooks/Ouabdesselam_notebook.ipynb)
+- Dashboard, static copy: [presentation/Ouabdesselam_dashboard.html](presentation/Ouabdesselam_dashboard.html). GitHub does not display HTML pages, so download the file and open it in a browser. The charts stay interactive (hover, zoom), but the settings and the click on the map need the Python server.
+- Dashboard, printed from the live app: [presentation/Ouabdesselam_dashboard.pdf](presentation/Ouabdesselam_dashboard.pdf), one page per tab
+- Slides: `presentation/Ouabdesselam_slides.pdf` (added before the presentation)
