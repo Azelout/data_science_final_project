@@ -49,7 +49,11 @@ After the preprocessing, 1307 of the 1337 lots are kept (97.8 %), from 35 origin
 
 ## Installation
 
-The project uses [uv](https://docs.astral.sh/uv/) only, to install Python and the libraries. Install uv first with [its installation guide](https://docs.astral.sh/uv/getting-started/installation/), then run these commands.
+The team uses [uv](https://docs.astral.sh/uv/) to install Python and the libraries. A `requirements.txt` file is also given for the people who can only use pip.
+
+### With uv (recommended)
+
+Install uv first with [its installation guide](https://docs.astral.sh/uv/getting-started/installation/). If Python is already on the computer, `pip install uv` (or `pipx install uv`) also works, without admin rights. On Windows, `winget install astral-sh.uv` is another option. Then run these commands.
 
 ```bash
 git clone https://github.com/Azelout/data_science_final_project.git
@@ -58,6 +62,32 @@ uv sync
 ```
 
 `uv sync` reads `.python-version` and `uv.lock`. It installs Python 3.14 if it is missing, then the exact versions of the libraries used by the team (pandas, numpy, plotly, dash, dash-ag-grid, mlxtend, scikit-learn, scipy, statsmodels, kagglehub, jupyter and ruff).
+
+### Without uv (pip only)
+
+`requirements.txt` has the same library versions as `uv.lock`. This way needs Python 3.14 already installed, because pip cannot install Python itself.
+
+On Linux or macOS.
+
+```bash
+git clone https://github.com/Azelout/data_science_final_project.git
+cd data_science_final_project
+python3.14 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+On Windows, in PowerShell.
+
+```powershell
+git clone https://github.com/Azelout/data_science_final_project.git
+cd data_science_final_project
+py -3.14 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+With the virtual environment active, the commands of the next section work without `uv run` (for example `jupyter lab` instead of `uv run jupyter lab`).
 
 ## How to run
 
@@ -121,6 +151,7 @@ data_science_final_project/
 ├── .gitignore                            files that git does not track (.venv)
 ├── .python-version                       Python version used by uv (3.14)
 ├── pyproject.toml                        dependencies and Ruff rules
+├── requirements.txt                      same versions as uv.lock, for pip (made with uv export)
 ├── uv.lock                               exact versions of all the libraries
 └── README.md                             this file
 ```
