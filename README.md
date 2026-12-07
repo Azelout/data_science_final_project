@@ -181,3 +181,11 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 - KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (silhouette 0.316), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
 - We run KMeans with 100 starts instead of 10. With 10 starts, only 25 % of 20 random seeds give the main solution, against 90 % with 100 starts.
 - East Africa stands out with every method (KMeans, Ward, DBSCAN and the clusters on taste). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
+
+## Limits
+
+- Short time series. The grading years go from 2010 to 2018, so the forecast models are fitted on only 8 yearly means, and 2018 has only 6 lots. One year (2010) can change the sign of the trend, and the prediction intervals are about 4 points wide.
+- Non-random samples. Producers choose which lots they send to the CQI, and the origins graded change every year (10 in 2010, 23 in 2014). So the results describe the graded lots, not all the coffee of a country, and a change over time can be a change of the mix of origins.
+- Country centroids. The region is free text with 356 different values, and automatic geocoding placed some regions in the wrong country. So each origin is one point at the center of its country. Large countries such as Brazil, China or Mexico become one point, far from some of their coffee regions.
+- Links, not causes. A grouping or a rule shows that two things go together, not that one causes the other.
+- Missing values that depend on the year. The processing method and the color are missing for all the 2010 lots, so these columns say more about the year of grading than about the coffee.
