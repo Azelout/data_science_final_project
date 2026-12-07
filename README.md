@@ -99,3 +99,30 @@ uv run ruff format --check .
 ```
 
 Ruff cannot check the comment header of each function (purpose, input and output), so we check them by hand.
+
+## Repository structure
+
+```
+data_science_final_project/
+├── dataset/                              CSV files (downloaded again by the notebook if missing)
+│   ├── coffee_production_lots.csv        origin and production data, 1337 lots
+│   ├── coffee_sensory_evaluations.csv    cupping scores, 1337 lots
+│   └── robusta_data_cleaned.csv          robusta lots of the original CQI scrape
+├── docs/
+│   ├── Final_project.pdf                 assignment of the course
+│   ├── PLAN.md                           project plan and checklist
+│   ├── steps/                            detailed notes for each step of the plan
+│   └── images/                           screenshots of the dashboard used in this README
+├── notebooks/
+│   └── Ouabdesselam_notebook.ipynb       the main deliverable, with all the code
+├── presentation/
+│   ├── Ouabdesselam_dashboard.html       static copy of the dashboard, written at each run
+│   └── Ouabdesselam_dashboard.pdf        live dashboard printed from the browser, one page per tab
+├── .gitignore                            files that git does not track (.venv)
+├── .python-version                       Python version used by uv (3.14)
+├── pyproject.toml                        dependencies and Ruff rules
+├── uv.lock                               exact versions of all the libraries
+└── README.md                             this file
+```
+
+There is no Python package. All the analysis code is in the notebook, which runs on its own from top to bottom.
