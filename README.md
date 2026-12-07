@@ -126,3 +126,30 @@ data_science_final_project/
 ```
 
 There is no Python package. All the analysis code is in the notebook, which runs on its own from top to bottom.
+
+## Method
+
+The notebook follows the five steps of the KDD process. Each step is a group of functions with its own markdown cells. The main block at the end of the notebook calls them in order and starts the dashboard.
+
+```mermaid
+flowchart LR
+    A["Kaggle CSV files<br>1337 lots"] --> B["Selection<br>load_data, explore_data"]
+    B --> C["Preprocessing<br>preprocess_data<br>1307 lots"]
+    C --> D["Transformation<br>groups, items,<br>yearly table, origins"]
+    D --> Q1["Query 1<br>grouping"]
+    D --> Q2["Query 2<br>Apriori"]
+    D --> Q3["Query 3<br>trend and forecast"]
+    D --> Q4["Query 4<br>clustering"]
+    Q1 --> E["Interpretation<br>Dash dashboard"]
+    Q2 --> E
+    Q3 --> E
+    Q4 --> E
+```
+
+| KDD step | What we do | Main functions |
+|---|---|---|
+| Selection | Download the two CSV files, join them on `lot_id` and explore the 26 columns (types, missing values, range of each variable) | `download_data`, `load_data`, `explore_data` |
+| Preprocessing | One function per decision. Remove the robusta lots and the lot with no country, fix the wrong countries (the lot from "Central America" is removed), set impossible altitudes and moisture values to NaN, read the first year of `harvest_year`, merge Presidential into Exemplary. A log table shows what each step changed | `preprocess_data`, `flag_robusta`, `drop_unusable_lots`, `fix_countries`, `clean_altitude`, `clean_moisture`, `parse_harvest_year`, `merge_quality_classes` |
+| Transformation | Group the lots by origin and by processing method. Turn each lot into a basket of items (country, variety, method, altitude band, class). Build one row per grading year, and one row per origin with its position and quality profile | `quality_profile`, `build_items`, `yearly_summary`, `country_centroids`, `origin_profile`, `scale_features` |
+| Mining | Kruskal-Wallis test, Apriori (checked with FP-Growth), linear trend, Holt smoothing and two simple baselines with a backtest, KMeans (checked with Ward and DBSCAN) | `kruskal_test`, `mine_quality_rules`, `compare_with_fpgrowth`, `forecast_all`, `backtest`, `cluster_origins`, `ward_origins`, `dbscan_origins` |
+| Interpretation | One markdown cell per indicator and per result, Plotly charts with titles and units, and a Dash dashboard with one tab per query | the `plot_` functions, `build_dashboard`, `export_dashboard_html` |
