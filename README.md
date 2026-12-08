@@ -211,7 +211,7 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 
 - KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (silhouette 0.316), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
 - We run KMeans with 100 starts instead of 10. With 10 starts, only 25 % of 20 random seeds give the main solution, against 90 % with 100 starts.
-- East Africa stands out with every method (KMeans, Ward, DBSCAN and the clusters on taste). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
+- East Africa stands out with every method (KMeans, Ward, DBSCAN and the clusters on taste, where Peru joins it). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
 
 ## Limits
 
