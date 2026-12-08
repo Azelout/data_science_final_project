@@ -155,9 +155,7 @@ data_science_final_project/
 │   └── robusta_data_cleaned.csv          robusta lots of the original CQI scrape
 ├── docs/
 │   ├── Final_project.pdf                 assignment of the course
-│   ├── PLAN.md                           project plan and checklist
 │   ├── QA.md                             questions for the Q&A, with short answers
-│   ├── steps/                            detailed notes for each step of the plan
 │   └── images/                           screenshots of the dashboard used in this README
 ├── notebooks/
 │   └── Ouabdesselam_notebook.ipynb       the main deliverable, with all the code
