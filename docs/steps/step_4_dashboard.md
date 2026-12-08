@@ -85,11 +85,11 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] The app opens from the main block and every tab shows its figures
-- [ ] Header with the four names, the dataset name and the GitHub link
-- [ ] `presentation/Ouabdesselam_dashboard.html` (and the PDF) created and committed
-- [ ] Full run with `RUN_DASHBOARD=0` works, Ruff clean
-- [ ] Changes made in many small commits (one tab, one callback or one export per commit), not one big commit
+- [x] The app opens from the main block and every tab shows its figures
+- [x] Header with the four names, the dataset name and the GitHub link
+- [x] `presentation/Ouabdesselam_dashboard.html` (and the PDF) created and committed
+- [x] Full run with `RUN_DASHBOARD=0` works, Ruff clean
+- [x] Changes made in many small commits (one tab, one callback or one export per commit), not one big commit
 
 ## Questions to prepare for the Q&A
 
