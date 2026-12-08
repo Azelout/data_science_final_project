@@ -44,3 +44,4 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [ ] Deadline date written in the plan
 - [ ] Every member has run the notebook once on their computer
 - [ ] Repository public, link checked in a private window
+- [ ] Changes made in many small commits (one task per commit), not one big commit

@@ -66,6 +66,7 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [x] Two tables and two figures in the notebook, produced from the main block
 - [x] One markdown before (what, how, how to read) and one after (results with numbers)
 - [x] Ruff clean, full run OK
+- [x] Changes made in many small commits (one function, one chart or one markdown cell per commit), not one big commit
 
 ## Other options to mention if asked
 

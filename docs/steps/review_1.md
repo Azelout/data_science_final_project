@@ -60,4 +60,4 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 ## Done when
 
 - [ ] All boxes ticked, or each open problem written in `docs/PLAN.md` with who fixes it
-- [ ] Commit "Review 1 fixes"
+- [ ] One small commit per fix (for example "Add the header of plot_top_rules"), not one big "Review 1 fixes" commit
