@@ -54,6 +54,7 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [ ] One figure, also added as a tab or a section of the dashboard and to the HTML export
 - [ ] README and slides mention the second dataset
 - [ ] Ruff clean, full run OK
+- [ ] Changes made in many small commits (one function, one chart or one markdown cell per commit), not one big commit
 
 ## Questions to prepare for the Q&A
 

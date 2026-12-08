@@ -80,6 +80,7 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [x] Yearly table, forecast table, backtest table and two figures in the notebook
 - [x] Markdown before (method), indicators described, limits cell, interpretation with numbers from the output
 - [x] Ruff clean, full run OK
+- [x] Changes made in many small commits (one function, one chart or one markdown cell per commit), not one big commit
 
 ## Other options to mention if asked
 

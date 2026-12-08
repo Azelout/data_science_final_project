@@ -46,6 +46,7 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [x] All the items of the table above are shown in the executed notebook
 - [x] Every function has its three header lines
 - [ ] Numbers of the markdown checked again after step 2 and after review 1
+- [ ] Later fixes made in many small commits (one function or one markdown cell per commit), not one big commit
 
 ## Questions to prepare for the Q&A
 
