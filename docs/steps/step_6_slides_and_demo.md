@@ -4,7 +4,7 @@
 
 - Points: 8, the biggest part of the grade (40 %).
 - Penalty at risk: -8 if one member is absent. The teacher picks the member who runs the demo just before it starts, and asks every member questions at the end.
-- Effort: about 22 % of the remaining work, most of it in rehearsal, not in the design of the slides.
+- Effort: about 22 % of the remaining work.
 
 ## The session
 
@@ -113,8 +113,6 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [ ] `latexmk -pdf Ouabdesselam_slides.tex` builds the slides with no error
 - [ ] `presentation/Ouabdesselam_slides.pdf` committed, built from the last version of the source
 - [ ] README updated (link to the slides, the `.tex` source and `figures/` in "Repository structure")
-- [ ] Two full rehearsals with a timer (under 5 minutes)
 - [ ] Every member has run the demo script alone
 - [ ] Every member has answered the whole Q&A list
-- [ ] Every member knows the date, time and room of the last lab session
 - [ ] Changes made in many small commits (one slide or one fix per commit), not one big commit
