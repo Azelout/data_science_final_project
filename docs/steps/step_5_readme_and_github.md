@@ -39,11 +39,11 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] Every section of the table is in `README.md`
-- [ ] The numbers of "Main results" are the same as in the notebook
+- [x] Every section of the table is in `README.md`
+- [x] The numbers of "Main results" are the same as in the notebook
 - [ ] Repository public, link checked in a private window
-- [ ] The install and run commands tested on a fresh clone (see review 2)
-- [ ] Changes made in many small commits (one README section per commit), not one big commit
+- [x] The install and run commands tested on a fresh clone (see review 2)
+- [x] Changes made in many small commits (one README section per commit), not one big commit
 
 ## Questions to prepare for the Q&A
 
