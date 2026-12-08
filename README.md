@@ -117,6 +117,7 @@ uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook
 ### Internet
 
 - The CSV files are already in `dataset/`, so the notebook runs without internet. A missing file is downloaded again from Kaggle or GitHub.
+- The notebook also runs alone, outside the repository (for example in an empty folder). It then creates `dataset/` and `presentation/` next to itself and downloads the files from Kaggle and GitHub. This needs internet, but no Kaggle account.
 - The maps load the country borders from the Plotly website, so they need internet to draw the countries.
 
 ### Code quality
