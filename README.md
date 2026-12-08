@@ -131,6 +131,20 @@ uv run ruff format --check .
 
 Ruff cannot check the comment header of each function (purpose, input and output), so we check them by hand.
 
+### Slides
+
+The slides are written in LaTeX Beamer (`presentation/Ouabdesselam_slides.tex`). Their figures are the Plotly figures of the notebook, written as PDF files in `presentation/figures/` by `export_slide_figures`. Writing an image needs the `kaleido` package (a development dependency, installed by `uv sync`) and the Chrome browser, so the notebook writes the figures only when `EXPORT_SLIDE_FIGURES` is 1.
+
+```bash
+EXPORT_SLIDE_FIGURES=1 RUN_DASHBOARD=0 uv run jupyter nbconvert --to notebook --execute notebooks/Ouabdesselam_notebook.ipynb --output /tmp/check.ipynb
+cd presentation
+latexmk -pdf Ouabdesselam_slides.tex          # the slides
+latexmk -pdf Ouabdesselam_slides_notes.tex    # the same slides with the speech of each one, to rehearse
+latexmk -c                                    # remove the build files
+```
+
+If Chrome is missing, `uv run plotly_get_chrome` installs it. Without LaTeX, upload the `.tex` file and the `figures/` folder to Overleaf.
+
 ## Repository structure
 
 ```
@@ -142,14 +156,20 @@ data_science_final_project/
 ├── docs/
 │   ├── Final_project.pdf                 assignment of the course
 │   ├── PLAN.md                           project plan and checklist
+│   ├── QA.md                             questions for the Q&A, with short answers
 │   ├── steps/                            detailed notes for each step of the plan
 │   └── images/                           screenshots of the dashboard used in this README
 ├── notebooks/
 │   └── Ouabdesselam_notebook.ipynb       the main deliverable, with all the code
 ├── presentation/
 │   ├── Ouabdesselam_dashboard.html       static copy of the dashboard, written at each run
-│   └── Ouabdesselam_dashboard.pdf        live dashboard printed from the browser, one page per tab
-├── .gitignore                            files that git does not track (.venv)
+│   ├── Ouabdesselam_dashboard.pdf        live dashboard printed from the browser, one page per tab
+│   ├── Ouabdesselam_slides.tex           source of the slides (LaTeX Beamer)
+│   ├── Ouabdesselam_slides.pdf           slides of the talk, built from the source
+│   ├── Ouabdesselam_slides_notes.tex     same slides with the speech of each one (to rehearse)
+│   ├── Ouabdesselam_slides_notes.pdf     speaker notes, built from the source
+│   └── figures/                          figures of the slides (PDF from the notebook) and a dashboard screenshot
+├── .gitignore                            files that git does not track (.venv, LaTeX build files)
 ├── .python-version                       Python version used by uv (3.14)
 ├── pyproject.toml                        dependencies and Ruff rules
 ├── requirements.txt                      same versions as uv.lock, for pip (made with uv export)
@@ -227,4 +247,4 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 - Notebook: [notebooks/Ouabdesselam_notebook.ipynb](notebooks/Ouabdesselam_notebook.ipynb)
 - Dashboard, static copy: [presentation/Ouabdesselam_dashboard.html](presentation/Ouabdesselam_dashboard.html). GitHub does not display HTML pages, so download the file and open it in a browser. The charts stay interactive (hover, zoom), but the settings and the click on the map need the Python server.
 - Dashboard, printed from the live app: [presentation/Ouabdesselam_dashboard.pdf](presentation/Ouabdesselam_dashboard.pdf), one page per tab
-- Slides: `presentation/Ouabdesselam_slides.pdf` (added before the presentation)
+- Slides: [presentation/Ouabdesselam_slides.pdf](presentation/Ouabdesselam_slides.pdf), 8 slides for a 5-minute talk, then backup slides for the questions. Source in [presentation/Ouabdesselam_slides.tex](presentation/Ouabdesselam_slides.tex), speaker notes in [presentation/Ouabdesselam_slides_notes.pdf](presentation/Ouabdesselam_slides_notes.pdf)
