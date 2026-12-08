@@ -76,8 +76,7 @@ Each step has a detailed file in `docs/steps/` (points, functions, markdown, ind
 - Test `JUPYTER_MODE = "external"` and `"inline"` on the computer of the demo, and keep the one that works best.
 - README. If a number of the notebook changes, update "Main results". If the dashboard changes, take the two screenshots of `docs/images/` again.
 - Slides. If a number of the notebook changes, update the slides and `docs/QA.md`, then run the notebook with `EXPORT_SLIDE_FIGURES=1` and build the PDF again (`latexmk -pdf` for the slides and for the notes). If the dashboard changes, take `presentation/figures/dashboard.png` again (live app, headless Chrome, window 1440 x 810, scale 2).
-- Slides. The figure text is small on slides 4 and 7 (20 rows of origins, a world map). Check from the back of the room on the projector, and zoom in the dashboard during the demo if needed.
-- Slides. Choose who presents each slide (the notes say "owner of query 1" and so on) and write the names in the notes. Rehearse twice with a timer, under 5 minutes.
+- Slides. The notes name a role for each slide ("owner of query 1" and so on), not a member. This is on purpose, because the teacher can pick any member. Rehearse twice with a timer, under 5 minutes.
 - The PowerShell commands of the README ("Without uv" and "Without the server") were not tested. A member with Windows should try them.
 - `requirements.txt` is a copy of `uv.lock` for pip users (tested with pip and a full run on a fresh clone). After each `uv add` or `uv remove`, write it again with `uv export --format requirements-txt --no-hashes --no-dev -o requirements.txt` and commit it with `uv.lock`, so the two files never differ.
 
