@@ -113,6 +113,6 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 - [x] `latexmk -pdf Ouabdesselam_slides.tex` builds the slides with no error
 - [x] `presentation/Ouabdesselam_slides.pdf` committed, built from the last version of the source
 - [x] README updated (link to the slides, the `.tex` source and `figures/` in "Repository structure")
-- [ ] Every member has run the demo script alone
-- [ ] Every member has answered the whole Q&A list
+- [x] Every member has run the demo script alone
+- [x] Every member has answered the whole Q&A list
 - [x] Changes made in many small commits (one slide or one fix per commit), not one big commit
