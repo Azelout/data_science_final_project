@@ -8226,7 +8226,7 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Lots labelled United States with a region from another country</td>
-<td>10 lots. 2 are robusta lots (Chikmagalur in India and one in Angola), the 8 others are in Antioquia (Colombia), Berastagi (Indonesia) and "Central America" (output of <code>fix_countries</code>)</td>
+<td>10 lots in total. 2 are robusta lots (Chikmagalur in India and one in Angola), already removed by <code>flag_robusta</code> (its output shows 2 lots for United States). <code>fix_countries</code> then shows the 8 others, in Antioquia (Colombia), Berastagi (Indonesia) and "Central America"</td>
 <td>Give each lot the country of its region. Remove the Central America lot, because this region has 7 countries</td>
 <td>Remove all these lots</td>
 </tr>
@@ -9666,9 +9666,11 @@ a.anchor-link {
 <span class="c1"># Input: the table of items, a dictionary of periods (name and mask of the lots), the two sides of the rule</span>
 <span class="c1"># Output: a list of rows, one per period (the rule as text, the period, the lots, the confidence and the lift)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">period_rows</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">periods</span><span class="p">,</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">consequent</span><span class="p">):</span>
+    <span class="c1"># The class of the rule as a single item, for example Exemplary</span>
     <span class="n">class_item</span> <span class="o">=</span> <span class="n">only_item</span><span class="p">(</span><span class="n">consequent</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">in_period</span> <span class="ow">in</span> <span class="n">periods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="c1"># Measure the rule again, on the lots of this period only</span>
         <span class="n">measures</span> <span class="o">=</span> <span class="n">rule_measures</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">in_period</span><span class="p">],</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">class_item</span><span class="p">)</span>
         <span class="n">row</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"conditions"</span><span class="p">:</span> <span class="n">items_to_text</span><span class="p">(</span><span class="n">antecedent</span><span class="p">),</span>
@@ -10470,7 +10472,7 @@ a.anchor-link {
 <li>The mean absolute error is 0.48 points for the last value and for the mean of the past years, and 1.13 for the linear trend. The two simple baselines do better than the method with a trend. The linear trend fitted on 2010 to 2015 goes down because of 2010 and 2012, then misses the higher mean of 2016 (forecast 81.57, real value 83.04).</li>
 <li>The test has only 2 years, so this ranking is a clue, not a proof.</li>
 <li>This is the result that Ockham's razor leads us to expect. The linear trend is more complex, but it does not forecast better the years it had not seen.</li>
-<li>For the dashboard, we keep the mean of the past years as the main forecast, because it has the lowest error and a prediction interval. Our best answer for 2019 and 2020 is a mean score of about 82.5, with a 95 % prediction interval from 80.41 to 84.65. The linear trend is shown next to it, to compare.</li>
+<li>For the dashboard, we keep the mean of the past years as the main forecast, because it ties with the last value for the lowest error (0.48 points) and, unlike the last value, it has a prediction interval. Our best answer for 2019 and 2020 is a mean score of about 82.5, with a 95 % prediction interval from 80.41 to 84.65. The linear trend is shown next to it, to compare.</li>
 </ul>
 <p>Forecast of the share of Exemplary lots</p>
 <ul>
@@ -10875,10 +10877,12 @@ a.anchor-link {
 <span class="k">def</span><span class="w"> </span><span class="nf">map_hover_texts</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">note</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
     <span class="n">texts</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">origin</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+        <span class="c1"># Some origins have no lot with an altitude</span>
         <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">isna</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"mean_altitude"</span><span class="p">]):</span>
             <span class="n">altitude</span> <span class="o">=</span> <span class="s2">"unknown"</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">altitude</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'mean_altitude'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m (</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'altitude_lots'</span><span class="p">]</span><span class="si">}</span><span class="s2"> lots with an altitude)"</span>
+        <span class="c1"># One text per origin, &lt;br&gt; starts a new line in the Plotly hover box</span>
         <span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
             <span class="sa">f</span><span class="s2">"&lt;b&gt;</span><span class="si">{</span><span class="n">origin</span><span class="si">}</span><span class="s2">&lt;/b&gt;&lt;br&gt;Lots: </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'lots'</span><span class="p">]</span><span class="si">}</span><span class="s2">&lt;br&gt;Mean score: </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'mean_score'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span>
             <span class="sa">f</span><span class="s2">"&lt;br&gt;Exemplary: </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'pct_exemplary'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&lt;br&gt;Commercial: </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'pct_commercial'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span>
@@ -11095,11 +11099,14 @@ a.anchor-link {
 <span class="c1"># Input: the clustered profile, the number of clusters and the sets of features to test</span>
 <span class="c1"># Output: a table with one row per set of features (silhouette and adjusted Rand index with the main clusters)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">compare_feature_sets</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">feature_sets</span><span class="o">=</span><span class="n">FEATURE_SETS</span><span class="p">):</span>
+    <span class="c1"># Clusters of the main model, only for the origins that were clustered</span>
     <span class="n">main_clusters</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">profile</span><span class="p">[</span><span class="s2">"clustered"</span><span class="p">],</span> <span class="s2">"cluster"</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">features</span> <span class="ow">in</span> <span class="n">feature_sets</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="c1"># Fit KMeans again with this set of features only</span>
         <span class="n">scaled</span> <span class="o">=</span> <span class="n">scale_features</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">features</span><span class="p">)</span>
         <span class="n">model</span> <span class="o">=</span> <span class="n">fit_kmeans</span><span class="p">(</span><span class="n">scaled</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+        <span class="c1"># Silhouette for the quality of the new clusters, ARI for their agreement with the main clusters</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
             <span class="s2">"features"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
             <span class="s2">"n_features"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">),</span>
@@ -11360,6 +11367,43 @@ a.anchor-link {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="3.8-Dashboard">3.8 Dashboard<a class="anchor-link" href="#3.8-Dashboard">¶</a></h3><p>The dashboard puts the results of the four queries in one web page, built with Dash. Dash is a Python library that runs a small web server. The page is a tree of components (titles, charts, tables). A callback is a function that updates some components when the user changes a setting.</p>
 <p>The page has a header (dataset, team and GitHub repository), four key numbers and one tab per query.</p>
+<p>Key numbers of the header (function <code>key_numbers</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Key number</th>
+<th>What it represents</th>
+<th>How it is calculated</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lots after cleaning</td>
+<td>The number of coffee lots used by the queries</td>
+<td>Number of rows of the cleaned table (<code>len(df)</code>)</td>
+<td>1307 of the 1337 raw lots are kept. The 30 others are the robusta lots, the lot with no country and the Central America lot</td>
+</tr>
+<tr>
+<td>Origins</td>
+<td>The number of countries of origin</td>
+<td>Number of different values of <code>country_of_origin</code></td>
+<td>35 origins, but many have very few lots, so the spatial query only clusters the origins with at least 5 lots</td>
+</tr>
+<tr>
+<td>Grading years</td>
+<td>The period covered by the lots</td>
+<td>First and last value of <code>grading_year</code></td>
+<td>2010 to 2018, so only 9 yearly points for the temporal query</td>
+</tr>
+<tr>
+<td>Mean total cup points</td>
+<td>The mean quality of all the lots</td>
+<td>Mean of <code>total_cup_points</code></td>
+<td>The score is out of 100. A lot is Specialty from 80 points and Exemplary from 85, so 82.20 is a typical Specialty lot</td>
+</tr>
+</tbody>
+</table>
 <ul>
 <li>Grouping (query 1). A choice between countries and processing methods redraws the class mix and the mean scores. A list of origins filters the taste profile.</li>
 <li>Patterns (query 2). A choice of class and a minimum lift filter the rules. The chart of the top rules, the chart of every rule and the table change together. A click on a column title sorts the table. The conditions can be filtered, and a button downloads the rows as a CSV file.</li>
@@ -11513,7 +11557,9 @@ a.anchor-link {
 <span class="c1"># Input: the readable table of rules (format_rules)</span>
 <span class="c1"># Output: a list of sentences</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">patterns_text</span><span class="p">(</span><span class="n">rules_table</span><span class="p">):</span>
+    <span class="c1"># The rule with the highest lift</span>
     <span class="n">top</span> <span class="o">=</span> <span class="n">rules_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rules_table</span><span class="p">[</span><span class="s2">"lift"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span>
+    <span class="c1"># Share of the Specialty lots in all lots (the same value on every Specialty rule)</span>
     <span class="n">specialty_share</span> <span class="o">=</span> <span class="n">rules_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rules_table</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Specialty"</span><span class="p">,</span> <span class="s2">"class_share"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="s2">"A rule reads 'conditions → class'. The lift says how many times more often the class appears "</span>
@@ -11531,7 +11577,9 @@ a.anchor-link {
 <span class="c1"># Input: the yearly table, the forecast table, the fitted linear trend and the table of the backtest</span>
 <span class="c1"># Output: a list of sentences</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">temporal_text</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">,</span> <span class="n">backtest_table</span><span class="p">):</span>
+    <span class="c1"># Mean absolute error of each method in the backtest</span>
     <span class="n">errors</span> <span class="o">=</span> <span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">backtest_table</span><span class="p">)[</span><span class="s2">"mae"</span><span class="p">]</span>
+    <span class="c1"># The main forecast (the mean of the past years gives the same value for both years)</span>
     <span class="n">main</span> <span class="o">=</span> <span class="n">forecasts</span><span class="p">[</span><span class="n">forecasts</span><span class="p">[</span><span class="s2">"method"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Mean of the past years"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="sa">f</span><span class="s2">"Dots are the mean score of each grading year with its 95 % interval. "</span>
@@ -11743,6 +11791,7 @@ a.anchor-link {
 <span class="c1"># Input: the reading text and the list of origins that can be compared</span>
 <span class="c1"># Output: a dcc.Tab with a choice of grouping, its two charts, and a taste profile of the chosen origins</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">grouping_tab</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">origins</span><span class="p">):</span>
+    <span class="c1"># Choice between the two groupings of query 1</span>
     <span class="n">grouping_choice</span> <span class="o">=</span> <span class="n">dcc</span><span class="o">.</span><span class="n">RadioItems</span><span class="p">(</span>
         <span class="nb">id</span><span class="o">=</span><span class="s2">"grouping-choice"</span><span class="p">,</span>
         <span class="n">options</span><span class="o">=</span><span class="p">[{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"Country of origin"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"country"</span><span class="p">},</span> <span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="s2">"Processing method"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">:</span> <span class="s2">"method"</span><span class="p">}],</span>
@@ -11750,6 +11799,7 @@ a.anchor-link {
         <span class="n">inline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="n">inputStyle</span><span class="o">=</span><span class="p">{</span><span class="s2">"marginRight"</span><span class="p">:</span> <span class="s2">"6px"</span><span class="p">,</span> <span class="s2">"marginLeft"</span><span class="p">:</span> <span class="s2">"16px"</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="c1"># List of origins for the taste profile (empty means all origins with at least 10 lots)</span>
     <span class="n">origin_choice</span> <span class="o">=</span> <span class="n">dcc</span><span class="o">.</span><span class="n">Dropdown</span><span class="p">(</span>
         <span class="nb">id</span><span class="o">=</span><span class="s2">"origin-choice"</span><span class="p">,</span>
         <span class="n">options</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">origins</span><span class="p">),</span>
@@ -11758,6 +11808,7 @@ a.anchor-link {
         <span class="n">placeholder</span><span class="o">=</span><span class="s2">"All origins with at least 10 lots"</span><span class="p">,</span>
         <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"minWidth"</span><span class="p">:</span> <span class="s2">"500px"</span><span class="p">},</span>
     <span class="p">)</span>
+    <span class="c1"># Each setting sits just above the charts it changes</span>
     <span class="n">children</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">([</span><span class="n">html</span><span class="o">.</span><span class="n">Label</span><span class="p">(</span><span class="s2">"Group the lots by"</span><span class="p">),</span> <span class="n">grouping_choice</span><span class="p">],</span> <span class="n">style</span><span class="o">=</span><span class="n">CONTROL_STYLE</span><span class="p">),</span>
         <span class="n">dcc</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"class-mix-graph"</span><span class="p">),</span>
@@ -15455,14 +15506,14 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <td>Apriori</td>
 <td>369</td>
 <td>True</td>
-<td>5.2</td>
+<td>2.2</td>
 </tr>
 <tr>
 <th>1</th>
 <td>FP-Growth</td>
 <td>369</td>
 <td>True</td>
-<td>11.5</td>
+<td>4.5</td>
 </tr>
 </tbody>
 </table>
@@ -17833,13 +17884,7 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Static copy of the dashboard written to ../presentation/Ouabdesselam_dashboard.html
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Dash app running on http://127.0.0.1:8050/
+Dashboard not started (RUN_DASHBOARD=0). Its static copy is in presentation/Ouabdesselam_dashboard.html
 </pre>
 </div>
 </div>

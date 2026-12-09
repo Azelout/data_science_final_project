@@ -158,7 +158,8 @@ data_science_final_project/
 │   ├── QA.md                             questions for the Q&A, with short answers
 │   └── images/                           screenshots of the dashboard used in this README
 ├── notebooks/
-│   └── Ouabdesselam_notebook.ipynb       the main deliverable, with all the code
+│   ├── Ouabdesselam_notebook.ipynb       the main deliverable, with all the code
+│   └── Ouabdesselam_notebook.html        the executed notebook as a web page (readable without Jupyter)
 ├── presentation/
 │   ├── Ouabdesselam_dashboard.html       static copy of the dashboard, written at each run
 │   ├── Ouabdesselam_dashboard.pdf        live dashboard printed from the browser, one page per tab
@@ -167,7 +168,7 @@ data_science_final_project/
 │   ├── Ouabdesselam_slides_notes.tex     same slides with the speech of each one (to rehearse)
 │   ├── Ouabdesselam_slides_notes.pdf     speaker notes, built from the source
 │   └── figures/                          figures of the slides (PDF from the notebook) and a dashboard screenshot
-├── .gitignore                            files that git does not track (.venv, LaTeX build files)
+├── .gitignore                            files that git does not track (.venv, LaTeX build files, lecture notes)
 ├── .python-version                       Python version used by uv (3.14)
 ├── pyproject.toml                        dependencies and Ruff rules
 ├── requirements.txt                      same versions as uv.lock, for pip (made with uv export)
