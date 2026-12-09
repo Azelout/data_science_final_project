@@ -249,8 +249,8 @@
 \note{
   Speaker: owner of query 3 (temporal). About 40 seconds.
 
-  We compute the mean score per grading year, then we test four simple forecasts.
-  A linear trend, Holt smoothing, the mean of the past years and the last value.
+  We compute the mean score per grading year, then we test three simple forecasts.
+  A linear trend, the mean of the past years and the last value.
   The trend goes down a little, minus 0.12 points per year, but the p-value is 0.41, so it is not a real trend.
   It comes from 2010, a year with few lots and many Ethiopian lots.
   To choose the method, we trained on 2010 to 2015 and tested on 2016 and 2017.
@@ -414,7 +414,6 @@
         \midrule
         Last value & 0.48 \\
         Mean of the past years & 0.48 \\
-        Holt ($\alpha$ = 1, $\beta$ = 0) & 0.82 \\
         Linear trend & 1.13 \\
         \bottomrule
       \end{tabular}
