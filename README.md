@@ -201,7 +201,7 @@ flowchart LR
 | Selection | Download the two CSV files, join them on `lot_id` and explore the 26 columns (types, missing values, range of each variable) | `download_data`, `load_data`, `explore_data` |
 | Preprocessing | One function per decision. Remove the robusta lots and the lot with no country, fix the wrong countries (the lot from "Central America" is removed), set impossible altitudes and moisture values to NaN, read the first year of `harvest_year`, merge Presidential into Exemplary. A log table shows what each step changed | `preprocess_data`, `flag_robusta`, `drop_unusable_lots`, `fix_countries`, `clean_altitude`, `clean_moisture`, `parse_harvest_year`, `merge_quality_classes` |
 | Transformation | Group the lots by origin and by processing method. Turn each lot into a basket of items (country, variety, method, altitude band, class). Build one row per grading year, and one row per origin with its position and quality profile | `quality_profile`, `build_items`, `yearly_summary`, `country_centroids`, `origin_profile`, `scale_features` |
-| Mining | Kruskal-Wallis test, Apriori (checked with FP-Growth), linear trend, Holt smoothing and two simple baselines with a backtest, KMeans (checked with Ward and DBSCAN) | `kruskal_test`, `mine_quality_rules`, `compare_with_fpgrowth`, `forecast_all`, `backtest`, `cluster_origins`, `ward_origins`, `dbscan_origins` |
+| Mining | Gap between the best and the worst group, Apriori (checked with FP-Growth), linear trend, moving average and two simple baselines with a backtest, KMeans (checked with DBSCAN) | `mean_gaps`, `mine_quality_rules`, `compare_with_fpgrowth`, `forecast_all`, `backtest`, `cluster_origins`, `dbscan_origins` |
 | Interpretation | One markdown cell per indicator and per result, Plotly charts with titles and units, and a Dash dashboard with one tab per query | the `plot_` functions, `build_dashboard`, `export_dashboard_html` |
 
 ## Main results
@@ -211,30 +211,30 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 ### Query 1. Grouping (quality per origin and per processing method)
 
 - Ethiopia is the best origin, with a mean score of 85.48 and 56.8 % of Exemplary lots (44 lots). Mexico, the largest origin (236 lots), has 30.5 % of Commercial lots.
-- The origin matters much more than the processing method. The effect size of the Kruskal-Wallis test (epsilon squared) is 0.219 for the origin, a medium effect, and only 0.009 for the method.
+- The origin matters much more than the processing method. The gap between the best and the worst mean score is 5.02 points for the origin (Ethiopia 85.48, Nicaragua 80.46), and only 1.53 points for the method.
 - The lots with no processing method have the best mean score (82.99). This is not a real method. The method is missing for all the 2010 lots and for 43.2 % of the Ethiopian lots.
 
 ### Query 2. Frequent patterns (Apriori)
 
-- With a minimum support of 0.01 and a minimum confidence of 0.1, Apriori finds 152 rules toward a quality class. 42 of them are strong (lift of at least 1.2), and 32 are reliable (the 95 % interval of their lift stays above 1).
+- With a minimum support of 0.01 and a minimum confidence of 0.1, Apriori finds 152 rules toward a quality class. 42 of them are strong (lift of at least 1.2), 29 rest on at least 20 lots, and 3 of the 31 rules with two conditions are redundant (the second condition adds nothing).
 - Ethiopia → Exemplary has a lift of 7.0 (25 of 44 lots). Natural + altitude of 1500 m and above → Exemplary has a lift of 4.7, while each condition alone is weak (lift 1.38 for Natural and 1.62 for the altitude).
 - Mexico → Commercial has a lift of 2.24, but it holds only in 2010 to 2013, when 205 of the 236 Mexican lots were graded. A Specialty rule can never have a lift above 1.28, because 78.3 % of the lots are Specialty.
 
 ### Query 3. Temporal (change over time and forecast)
 
-- The yearly mean score has no real trend. The slope on 2010 to 2017 is -0.117 points per year (p-value 0.413), and it changes sign without 2010 or when each year is weighted by its number of lots.
+- The yearly mean score has no real trend. The slope on 2010 to 2017 is -0.117 points per year, 7.5 times less than the typical change from one year to the next (0.87 points), and it changes sign without 2010 or when each year is weighted by its number of lots. The moving average over 3 years goes down then up again.
 - About half of the change between years comes from the mix of origins. Once the effect of the origin is removed, the range of the yearly means goes from 2.71 to 1.35 points.
-- In the backtest on 2016 and 2017, the mean of the past years and the last value (mean absolute error 0.48 points) beat Holt smoothing (0.82) and the linear trend (1.13). So our forecast for 2019 and 2020 is the mean of the past years, 82.53, with a 95 % prediction interval from 80.41 to 84.65.
+- In the backtest on 2016 and 2017, the moving average of the last 3 years, the mean of the past years and the last value (mean absolute error 0.48 points) beat the linear trend (1.13). The moving average is also the best by far on the share of Exemplary lots (3.12 points of %, against 7.49 or more). So our forecast for 2019 and 2020 is the mean of the last 3 years, 82.61.
 
 ### Query 4. Spatial (clustering of the origins)
 
-- KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (silhouette 0.316), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
+- KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (k chosen with the elbow of the inertia), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
 - We run KMeans with 100 starts instead of 10. With 10 starts, only 25 % of 20 random seeds give the main solution, against 90 % with 100 starts.
-- East Africa stands out with every method (KMeans, Ward, DBSCAN and the clusters on taste, where Peru joins it). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
+- East Africa stands out with every method (KMeans, DBSCAN and the clusters on taste, where Peru joins it). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
 
 ## Limits
 
-- Short time series. The grading years go from 2010 to 2018, so the forecast models are fitted on only 8 yearly means, and 2018 has only 6 lots. One year (2010) can change the sign of the trend, and the 95 % prediction intervals are 4 to 6 points wide.
+- Short time series. The grading years go from 2010 to 2018, so the forecast models are fitted on only 8 yearly means, and 2018 has only 6 lots. One year (2010) can change the sign of the trend, and the backtest has only 2 test years.
 - Non-random samples. Producers choose which lots they send to the CQI, and the origins graded change every year (10 in 2010, 23 in 2014). So the results describe the graded lots, not all the coffee of a country, and a change over time can be a change of the mix of origins.
 - Country centroids. The region is free text with 356 different values, and automatic geocoding placed some regions in the wrong country. So each origin is one point at the center of its country. Large countries such as Brazil, China or Mexico become one point, far from some of their coffee regions.
 - Links, not causes. A grouping or a rule shows that two things go together, not that one causes the other.
