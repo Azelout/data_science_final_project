@@ -109,10 +109,10 @@ The plan above is the minimum. The PDF says the grade depends on creativity, so 
 
 ## Done when
 
-- [ ] `presentation/Ouabdesselam_slides.tex` and `presentation/figures/` committed, LaTeX build files ignored by git
-- [ ] `latexmk -pdf Ouabdesselam_slides.tex` builds the slides with no error
-- [ ] `presentation/Ouabdesselam_slides.pdf` committed, built from the last version of the source
-- [ ] README updated (link to the slides, the `.tex` source and `figures/` in "Repository structure")
+- [x] `presentation/Ouabdesselam_slides.tex` and `presentation/figures/` committed, LaTeX build files ignored by git
+- [x] `latexmk -pdf Ouabdesselam_slides.tex` builds the slides with no error
+- [x] `presentation/Ouabdesselam_slides.pdf` committed, built from the last version of the source
+- [x] README updated (link to the slides, the `.tex` source and `figures/` in "Repository structure")
 - [ ] Every member has run the demo script alone
 - [ ] Every member has answered the whole Q&A list
-- [ ] Changes made in many small commits (one slide or one fix per commit), not one big commit
+- [x] Changes made in many small commits (one slide or one fix per commit), not one big commit
