@@ -1,6 +1,8 @@
 .venv
 .complete
 
+lectures/
+
 # LaTeX build files of the slides
 *.aux
 *.log
