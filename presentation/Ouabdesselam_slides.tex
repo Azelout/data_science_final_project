@@ -163,7 +163,7 @@
   8 lots said United States, but their region was in another country, for example Antioquia in Colombia.
   We moved 7 of them to their real country, and removed the one from ``Central America''.
   One more lot had no country at all, so it was removed too.
-  Altitudes above 2800 meters are probably in feet, and arabica does not grow that high, so they became missing.
+  Many of the altitudes above 2800 meters are probably in feet, and arabica does not grow that high, so they became missing.
   In the end we keep 1307 lots.
 }
 
@@ -184,9 +184,9 @@
   Speaker: owner of query 1 (grouping). About 35 seconds.
 
   We group the lots by country and compute the mean score and the share of each class.
-  Each bar is one country with at least 10 lots. The dark blue part is Exemplary.
+  Each bar is one country with at least 10 lots, plus one bar for the other origins. The dark blue part is Exemplary.
   Ethiopia is at the top, more than half of its lots are Exemplary.
-  Mexico, Honduras and Nicaragua are at the bottom, with many Commercial lots.
+  Mexico, Honduras and Nicaragua have the lowest mean scores. Mexico, with 30.5 percent, and Nicaragua, with 26.9 percent, have many Commercial lots.
   To compare the origin and the processing method, we take the gap between the best and the worst mean score.
   It is 5.02 points for the origin, from Ethiopia to Nicaragua, and only 1.53 points for the method.
   So the origin is much more linked with the score than the way the coffee is processed.
@@ -231,7 +231,7 @@
   Ethiopia gives Exemplary 7 times more often than an average lot.
   The second rule is the most interesting. Natural processing alone is weak, high altitude alone is weak,
   but together they make a lot almost 5 times more often Exemplary.
-  It rests on only 16 lots and appears only after 2014, so we read it as a lead, not a proof.
+  It rests on only 16 lots, below our limit of 20, so we read it as a lead, not a proof.
 }
 
 % Slide 6 (40 s)
@@ -241,7 +241,7 @@
       \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/yearly_scores.pdf}
     \end{column}
     \begin{column}{0.27\textwidth}
-      \keynumber{$-0.12$ / year}{slope of the yearly mean, 7.5 times less than a typical yearly change}
+      \keynumber{$-0.12$ / year}{slope of the yearly mean, less than 1 point over the 8 fitted years}
       \keynumber{0.48 vs 1.13}{test error (MAE), moving average vs trend}
       \keynumber{82.6}{forecast for 2019 and 2020 (mean of 2015 to 2017)}
     \end{column}
@@ -253,11 +253,11 @@
 
   We compute the mean score per grading year, then we test four simple forecasts.
   A linear trend, a moving average of the last 3 years, the mean of the past years and the last value.
-  The trend goes down a little, minus 0.12 points per year, but from one year to the next the mean changes by 0.87 points, 7.5 times more. So it is not a real trend.
-  It comes from 2010, a year with few lots and many Ethiopian lots.
+  The trend goes down a little, minus 0.12 points per year, less than 1 point over 8 years.
+  After 2012 the mean goes up and down by about 1 point with no steady direction. So it is not a real trend.
+  It comes from 2010, a year with only 50 lots from 10 origins, and 38 percent of Exemplary lots.
   To choose the method, we trained on 2010 to 2015 and tested on 2016 and 2017.
   The three methods with no trend make an error of 0.48 points, the linear trend 1.13.
-  The moving average is also the best by far on the share of Exemplary lots.
   So our forecast for 2019 and 2020 is the mean of the last 3 years, 82.6 points.
   The main limit. 8 points are very few, and each year has a different mix of countries.
 }
@@ -277,7 +277,7 @@
         \item East Africa, 84.61, 38.6\,\% Exemplary
         \item Tropical belt, mostly Specialty, 82.52
         \item Asia, 81.89
-        \item Mexico, Central America, Hawaii, 80.25, 28.9\,\% Commercial
+        \item Mexico, Honduras, Nicaragua, Haiti, Hawaii, 80.25, 28.9\,\% Commercial
       \end{enumerate}
     \end{column}
   \end{columns}
@@ -291,8 +291,7 @@
   Cluster 1 is East Africa, Ethiopia, Kenya and Uganda, with the best scores.
   Cluster 2 is the tropical belt, Colombia, Brazil, Peru and others, mostly Specialty.
   Cluster 3 is Asia. Cluster 4 is Mexico, Honduras, Nicaragua, Haiti and Hawaii, with many Commercial lots.
-  We checked the result with 100 random starts and with DBSCAN.
-  Every method keeps Ethiopia, Kenya and Uganda together.
+  KMeans runs 100 times from random centers and keeps the run with the lowest inertia.
 }
 
 % Slide 8 (35 s)
@@ -300,7 +299,7 @@
   \begin{columns}[c]
     \begin{column}{0.5\textwidth}
       \includegraphics[width=\textwidth]{figures/dashboard.png}\\[2pt]
-      {\scriptsize\color{muted} Dash dashboard, one tab per query, linked map and taste views.}
+      {\scriptsize\color{muted} Dash dashboard, one tab per query, a click on the map shows the profile of an origin.}
     \end{column}
     \begin{column}{0.48\textwidth}
       What we learned
@@ -314,13 +313,13 @@
   \bigskip
 
   {\small\color{muted} Limits. Producers choose which lots they send, one point per country, only 8 years.\\
-  Next steps. Test the forecast on the CQI lots of 2022 and 2023, add climate data per country.}
+  Next steps. Test the forecast on the CQI lots of 2022 and 2023, add the coffee production per country.}
 \end{frame}
 \note{
   Speaker: team leader. About 35 seconds.
 
   All the results are in a Dash dashboard, with one tab per query.
-  A click on a country of the map shows its profile and adds it to the taste comparison.
+  A click on an origin of the map shows its profile under the map.
   So, what makes a great coffee? First the origin, with East Africa in front.
   Then maybe some production choices, but only together, like natural processing at high altitude. It is a lead, on 16 lots.
   And there is no real trend of the quality over the years.
@@ -352,8 +351,8 @@
   \end{center}
   \medskip
   {\small Not filled on purpose. The color is missing for 100\,\% of the 2010 lots and 79.3\,\% of the 2011 lots
-  (it depends on the year, not on the coffee). The processing method is missing for 100\,\% of the 2010 lots
-  and 81.7\,\% of the 2011 lots, so the ``Unknown'' method (best mean score, 82.99) is a group of early years, not a real method.}
+  (it depends on the year, not on the coffee). The processing method is missing for 150 lots. This ``Unknown'' group
+  has the best mean score (82.99), but it mixes several methods, so it is not a real method.}
 \end{frame}
 
 \begin{frame}{Backup. Choice of the Apriori thresholds}
@@ -374,28 +373,7 @@
   \end{center}
   \medskip
   {\small Exemplary is only 8.1\,\% of the lots, so a confidence of 0.3 removes almost every Exemplary rule.
-  We keep support 0.01 and confidence 0.1, and call a rule strong when its lift is 1.2 or more.
-  FP-Growth finds the same 369 itemsets as Apriori.}
-\end{frame}
-
-\begin{frame}{Backup. Some rules hold only in one period}
-  \begin{center}
-    \footnotesize
-    \begin{tabular}{llrrrr}
-      \toprule
-      & & \multicolumn{2}{c}{2010 to 2013} & \multicolumn{2}{c}{2014 to 2018} \\
-      Conditions & Class & Lots & Lift & Lots & Lift \\
-      \midrule
-      country Ethiopia & Exemplary & 21 & 6.02 & 23 & 7.99 \\
-      Natural + 1500\,m and above & Exemplary & 10 & 1.15 & 32 & 6.15 \\
-      country Mexico & Commercial & 205 & 1.88 & 31 & 0.97 \\
-      variety Typica & Commercial & 159 & 1.62 & 52 & 1.73 \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \medskip
-  {\small 598 lots were graded in 2010 to 2013 and 709 lots in 2014 to 2018. Ethiopia is stable. Mexico to Commercial only holds in 2010 to 2013, when 205 of the 236 Mexican lots
-  were graded (years of the coffee rust crisis in Mexico).}
+  We keep support 0.01 and confidence 0.1, and call a rule strong when its lift is 1.2 or more.}
 \end{frame}
 
 \begin{frame}{Backup. All the quality rules (support, confidence and lift)}
@@ -404,86 +382,33 @@
   \end{center}
 \end{frame}
 
-\begin{frame}{Backup. Backtest of the forecast methods and robustness of the trend}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
-      \footnotesize
-      Trained on 2010 to 2015, tested on 2016 and 2017
-      \medskip
-
-      \begin{tabular}{lr}
-        \toprule
-        Method & MAE (points) \\
-        \midrule
-        Moving average (3 years) & 0.48 \\
-        Last value & 0.48 \\
-        Mean of the past years & 0.48 \\
-        Linear trend & 1.13 \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \footnotesize
-      Slope of the yearly mean (points per year)
-      \medskip
-
-      \begin{tabular}{lr}
-        \toprule
-        Fit & Slope \\
-        \midrule
-        2010 to 2017 & $-0.117$ \\
-        2011 to 2017 & 0.055 \\
-        2010 to 2017, weighted & 0.041 \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
-  \bigskip
-  {\small Weighted means each year counts with its number of lots. The sign of the slope changes without 2010 or with weights, so there is no trend to extend.
-  The linear trend of the share of Exemplary lots even forecasts $-4.07$\,\% for 2019.}
-\end{frame}
-
-\begin{frame}{Backup. The mix of origins explains half of the yearly changes}
+\begin{frame}{Backup. Backtest of the forecast methods}
   \begin{center}
-    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{figures/adjusted_mean.pdf}
+    \small
+    Trained on 2010 to 2015, tested on 2016 and 2017
+    \medskip
+
+    \begin{tabular}{lr}
+      \toprule
+      Method & MAE (points) \\
+      \midrule
+      Moving average (3 years) & 0.48 \\
+      Last value & 0.48 \\
+      Mean of the past years & 0.48 \\
+      Linear trend & 1.13 \\
+      \bottomrule
+    \end{tabular}
   \end{center}
-  {\small Mean adjusted for the mix of origins. The range of the yearly means goes from 2.71 to 1.35 points.}
+  \bigskip
+  {\small The linear trend fitted on 2010 to 2015 goes down because of 2010 and 2012, then misses the higher mean of 2016
+  (forecast 81.57, real value 83.04). The test has only 2 years, so this ranking is a clue, not a proof.}
 \end{frame}
 
 \begin{frame}{Backup. Choice of k for KMeans}
   \begin{center}
     \includegraphics[width=\textwidth,height=0.7\textheight,keepaspectratio]{figures/choose_k.pdf}
   \end{center}
-  {\small k = 4 is the elbow. The inertia drops by 18.8 and 18.5, then only by 9.7 from k = 4 to 5. From k = 6 a cluster has only 1 origin.
-  With 100 random starts, 90\,\% of 20 seeds give the same solution (25\,\% with 10 starts).
-  The least stable origins are Indonesia (60.9\,\%) and Guatemala (85.2\,\%).}
-\end{frame}
-
-\begin{frame}{Backup. DBSCAN groups nearby origins only (eps = 1500\,km)}
-  \begin{center}
-    \includegraphics[width=\textwidth,height=0.66\textheight,keepaspectratio]{figures/dbscan_map.pdf}
-  \end{center}
-  {\small Haversine distance between the centers of the countries. 7 origins have no close neighbor
-  (noise), among them Brazil, Mexico and China. The East African group with Tanzania and Malawi has only 23.6\,\% Exemplary lots.}
-\end{frame}
-
-\begin{frame}{Backup. How close are the other groupings to KMeans?}
-  \begin{center}
-    \small
-    \begin{tabular}{lrrr}
-      \toprule
-      Grouping & Groups & Pairs that agree & Pairs kept together \\
-      \midrule
-      KMeans on the position only & 4 & 79.4\,\% (62.5) & 59.4\,\% (25.8) \\
-      KMeans on quality and altitude only & 4 & 73.1\,\% (58.1) & 64.1\,\% (34.4) \\
-      DBSCAN (position only, 1500\,km) & 4 & 73.9\,\% (63.9) & 42.2\,\% (22.5) \\
-      KMeans on the six taste scores & 3 & 67.2\,\% (56.8) & 57.8\,\% (37.3) \\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  \medskip
-  {\small 253 pairs of origins. In brackets, the same share for the grouping shuffled between the origins (chance).
-  The taste clusters are levels of quality, not regions.}
+  {\small k = 4 is the elbow. The inertia drops by 18.8 and 18.5, then only by 9.7 from k = 4 to 5. From k = 6 a cluster has only 1 origin.}
 \end{frame}
 
 \end{document}
