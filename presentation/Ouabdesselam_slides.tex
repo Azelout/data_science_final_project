@@ -186,7 +186,7 @@
   We group the lots by country and compute the mean score and the share of each class.
   Each bar is one country with at least 10 lots. The dark blue part is Exemplary.
   Ethiopia is at the top, more than half of its lots are Exemplary.
-  Mexico and Honduras are at the bottom, with many Commercial lots.
+  Mexico, Honduras and Nicaragua are at the bottom, with many Commercial lots.
   To compare the origin and the processing method, we take the gap between the best and the worst mean score.
   It is 5.02 points for the origin, from Ethiopia to Nicaragua, and only 1.53 points for the method.
   So the origin is much more linked with the score than the way the coffee is processed.
@@ -214,7 +214,8 @@
   \begin{itemize}
     \item Lift = confidence / share of the class in all lots. 78.3\,\% of the lots are Specialty, so confidence alone
       always points to Specialty. A Specialty rule can never have a lift above 1.28.
-    \item Natural alone gives a lift of 1.38, altitude alone 1.62. Together they give 4.70.
+    \item Natural alone gives a lift of 1.38, altitude alone 1.62. Together they give 4.70,
+      but on only 16 lots, so it is a lead.
   \end{itemize}
 \end{frame}
 \note{
@@ -230,6 +231,7 @@
   Ethiopia gives Exemplary 7 times more often than an average lot.
   The second rule is the most interesting. Natural processing alone is weak, high altitude alone is weak,
   but together they make a lot almost 5 times more often Exemplary.
+  It rests on only 16 lots and appears only after 2014, so we read it as a lead, not a proof.
 }
 
 % Slide 6 (40 s)
@@ -304,8 +306,8 @@
       What we learned
       \begin{enumerate}
         \item The origin matters most, and East Africa leads.
-        \item Production choices matter in pairs (Natural process at high altitude).
-        \item The quality did not change from 2010 to 2017.
+        \item Production choices may matter in pairs (Natural process at high altitude, a lead on 16 lots).
+        \item No real trend of the quality from 2010 to 2017.
       \end{enumerate}
     \end{column}
   \end{columns}
@@ -320,8 +322,8 @@
   All the results are in a Dash dashboard, with one tab per query.
   A click on a country of the map shows its profile and adds it to the taste comparison.
   So, what makes a great coffee? First the origin, with East Africa in front.
-  Then some production choices, but only together, like natural processing at high altitude.
-  And the quality did not change over the years.
+  Then maybe some production choices, but only together, like natural processing at high altitude. It is a lead, on 16 lots.
+  And there is no real trend of the quality over the years.
   The limits. Producers choose which lots they send, so the data is not a random sample.
   One point per country hides the regions, and 8 years are few for a forecast.
   Next, we would test the forecast on the newer CQI lots of 2022 and 2023.
@@ -350,8 +352,8 @@
   \end{center}
   \medskip
   {\small Not filled on purpose. The color is missing for 100\,\% of the 2010 lots and 79.3\,\% of the 2011 lots
-  (it depends on the year, not on the coffee). The processing method is missing for 100\,\% of the 2010 lots,
-  so the ``Unknown'' method has the best mean score (82.99) only because of the year and the origin.}
+  (it depends on the year, not on the coffee). The processing method is missing for 100\,\% of the 2010 lots
+  and 81.7\,\% of the 2011 lots, so the ``Unknown'' method (best mean score, 82.99) is a group of early years, not a real method.}
 \end{frame}
 
 \begin{frame}{Backup. Choice of the Apriori thresholds}
