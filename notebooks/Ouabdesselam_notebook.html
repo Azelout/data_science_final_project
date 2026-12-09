@@ -8816,6 +8816,16 @@ a.anchor-link {
 <span class="n">SHARE_COLUMNS</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"pct_</span><span class="si">{</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">CLASS_ORDER</span><span class="p">}</span>
 
 
+<span class="c1"># Function for computing the share of each quality class in each group</span>
+<span class="c1"># Input: the group of each lot (a Series) and the quality class of each lot (a Series)</span>
+<span class="c1"># Output: a table with one row per group and one column per class (pct_commercial, ...), in %</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">class_shares</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">quality_classes</span><span class="p">):</span>
+    <span class="c1"># normalize="index" divides each row by its total, so the shares of a group add up to 100 %</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">quality_classes</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="c1"># A class with no lot in any group still gets a column of zeros</span>
+    <span class="k">return</span> <span class="n">shares</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">CLASS_ORDER</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">SHARE_COLUMNS</span><span class="p">)</span>
+
+
 <span class="c1"># Function for giving each lot the name of its group, with the small groups put together</span>
 <span class="c1"># Input: the dataframe, the column to group by and the minimum number of lots of a group</span>
 <span class="c1"># Output: a Series with the group of each lot (a missing value becomes the group "Unknown")</span>
@@ -8840,9 +8850,8 @@ a.anchor-link {
         <span class="n">std_score</span><span class="o">=</span><span class="p">(</span><span class="s2">"total_cup_points"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">),</span>
         <span class="n">max_serious_defects</span><span class="o">=</span><span class="p">(</span><span class="s2">"category_one_defects"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="c1"># Share of each quality class in the group, in %. normalize="index" divides each row by its total</span>
-    <span class="n">shares</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">],</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">shares</span> <span class="o">=</span> <span class="n">shares</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">CLASS_ORDER</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">SHARE_COLUMNS</span><span class="p">)</span>
+    <span class="c1"># Share of each quality class in the group, in %</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">class_shares</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">])</span>
     <span class="n">profile</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">shares</span><span class="p">)</span>
     <span class="c1"># 2 decimals for the scores and 1 decimal for the shares in %</span>
     <span class="n">profile</span><span class="p">[[</span><span class="s2">"mean_score"</span><span class="p">,</span> <span class="s2">"std_score"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[[</span><span class="s2">"mean_score"</span><span class="p">,</span> <span class="s2">"std_score"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
@@ -8862,7 +8871,23 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Score limits of the Specialty and Exemplary classes (out of 100), drawn as lines on the score charts</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Color of the grid lines of the charts</span>
+<span class="n">GRID_COLOR</span> <span class="o">=</span> <span class="s2">"#e7e7e7"</span>
+
+
+<span class="c1"># Function for giving a chart a white background and light gray grid lines</span>
+<span class="c1"># Input: a Plotly figure, and True for each axis that has grid lines</span>
+<span class="c1"># Output: the same figure</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_x</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">grid_y</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">grid_x</span><span class="p">:</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="n">GRID_COLOR</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">grid_y</span><span class="p">:</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="n">GRID_COLOR</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">fig</span>
+
+
+<span class="c1"># Score limits of the Specialty and Exemplary classes (out of 100), drawn as lines on the score charts</span>
 <span class="n">CLASS_LIMITS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Specialty"</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span> <span class="s2">"Exemplary"</span><span class="p">:</span> <span class="mi">85</span><span class="p">}</span>
 
 
@@ -8905,9 +8930,8 @@ a.anchor-link {
         <span class="n">yaxis_title</span><span class="o">=</span><span class="n">group_title</span><span class="p">,</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Quality class"</span><span class="p">,</span> <span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"h"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.12</span><span class="p">,</span> <span class="s2">"traceorder"</span><span class="p">:</span> <span class="s2">"normal"</span><span class="p">},</span>
         <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">350</span><span class="p">,</span> <span class="mi">28</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>  <span class="c1"># the chart grows with the number of groups</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 
 
 <span class="c1"># Function for adding the score limits of the quality classes as vertical lines on a chart</span>
@@ -8949,9 +8973,8 @@ a.anchor-link {
         <span class="n">xaxis_title</span><span class="o">=</span><span class="s2">"Mean total cup points (out of 100)"</span><span class="p">,</span>
         <span class="n">yaxis_title</span><span class="o">=</span><span class="n">group_title</span><span class="p">,</span>
         <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">350</span><span class="p">,</span> <span class="mi">28</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
+    <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_x</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">add_class_limits</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8965,13 +8988,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h4 id="Going-further.-Uncertainty,-statistical-test-and-taste-profile">Going further. Uncertainty, statistical test and taste profile<a class="anchor-link" href="#Going-further.-Uncertainty,-statistical-test-and-taste-profile">¶</a></h4><p>The quality profile says which groups have the best scores. The outputs below check if this answer is reliable, and help to explain it.</p>
-<p>Share of Exemplary lots with its confidence interval (<code>exemplary_interval</code>)</p>
-<ul>
-<li>What it represents. For every origin, even with a single lot, the share of Exemplary lots and the range where the true share probably is.</li>
-<li>How it is calculated. Share = Exemplary lots / lots x 100. The 95 % confidence interval is a Wilson interval (<code>proportion_confint</code> of statsmodels). We use it because the usual interval (share plus or minus 1.96 standard errors) can go below 0 % or above 100 %, and has a width of zero for an origin with 1 lot.</li>
-<li>How to read it. A dot is the share seen in the data and the line is its 95 % interval. A long line means few lots, so we know little about this origin. If the whole line is on the right of the dashed line (share of Exemplary lots in the whole dataset), the origin is really better than average, not only by luck.</li>
-</ul>
+<h4 id="Going-further.-Statistical-test-and-taste-profile">Going further. Statistical test and taste profile<a class="anchor-link" href="#Going-further.-Statistical-test-and-taste-profile">¶</a></h4><p>The quality profile says which groups have the best scores. The outputs below check if this answer is reliable, and help to explain it.</p>
 <p>Kruskal-Wallis test (<code>kruskal_test</code>)</p>
 <ul>
 <li>What it represents. A check that the differences of score between the groups are not due to chance.</li>
@@ -8985,11 +9002,11 @@ a.anchor-link {
 <li>How it is calculated. For each origin with at least 10 lots, the mean of each of the six taste scores (aroma, flavor, aftertaste, acidity, body, balance) minus the mean of all lots, in points out of 10. Uniformity, clean cup and sweetness are left out, because almost every lot has 10 out of 10.</li>
 <li>How to read it. A blue cell means that the origin scores above the average lot on this taste, a red cell below, a gray cell close to the average. The rows are in the same order as the quality profile. We chose a heatmap and not a radar chart, because the differences are small (0.5 point at most). A radar chart would need an axis that does not start at 0, which changes the areas a lot.</li>
 </ul>
-<p>Processing method per origin (<code>method_by_country</code>) and missing method per grading year (<code>missing_by_year</code>)</p>
+<p>Missing method per grading year (<code>missing_by_year</code>)</p>
 <ul>
-<li>What they represent. Two checks before reading the result per processing method. The first one shows if the method is linked with the origin. The second one shows when the method is missing.</li>
-<li>How they are calculated. The share of each method in each origin with at least 10 lots, which is lots of the origin with this method / lots of the origin x 100. A missing method is counted as "Unknown", so each row adds up to 100 %. Then the share of lots with no method for each grading year (<code>missing_by_year</code>, already used for <code>color</code> in the preprocessing).</li>
-<li>How to read them. If the best origins use one method much more than the others, a difference between methods can come from the origin and not from the method itself.</li>
+<li>What it represents. A check before reading the result per processing method. It shows when the method is missing.</li>
+<li>How it is calculated. The share of lots with no method for each grading year (<code>missing_by_year</code>, already used for <code>color</code> in the preprocessing).</li>
+<li>How to read it. If the method is missing mostly in some years, the "Unknown" group is a group of years and not a real method.</li>
 </ul>
 </div>
 </div>
@@ -9002,67 +9019,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for computing the share of Exemplary lots of each group with its 95 % confidence interval</span>
-<span class="c1"># Input: the cleaned dataframe and the column to group by (every group is kept, even with 1 lot)</span>
-<span class="c1"># Output: a table with the number of lots, the share of Exemplary lots and the bounds of the interval, in %</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">exemplary_interval</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">group_column</span><span class="p">):</span>
-    <span class="n">is_exemplary</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Exemplary"</span>
-    <span class="n">groups</span> <span class="o">=</span> <span class="n">is_exemplary</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">group_column</span><span class="p">])</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"lots"</span><span class="p">:</span> <span class="n">groups</span><span class="o">.</span><span class="n">size</span><span class="p">(),</span> <span class="s2">"exemplary_lots"</span><span class="p">:</span> <span class="n">groups</span><span class="o">.</span><span class="n">sum</span><span class="p">()})</span>
-    <span class="c1"># Wilson interval, it stays between 0 and 100 % and works for small groups (unlike the normal interval)</span>
-    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">proportion_confint</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"exemplary_lots"</span><span class="p">],</span> <span class="n">table</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">],</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"wilson"</span><span class="p">)</span>
-    <span class="n">table</span><span class="p">[</span><span class="s2">"pct_exemplary"</span><span class="p">]</span> <span class="o">=</span> <span class="n">table</span><span class="p">[</span><span class="s2">"exemplary_lots"</span><span class="p">]</span> <span class="o">/</span> <span class="n">table</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">table</span><span class="p">[</span><span class="s2">"ci_low"</span><span class="p">]</span> <span class="o">=</span> <span class="n">low</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">table</span><span class="p">[</span><span class="s2">"ci_high"</span><span class="p">]</span> <span class="o">=</span> <span class="n">high</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"pct_exemplary"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-
-
-<span class="c1"># Function for drawing the share of Exemplary lots of each group with its confidence interval</span>
-<span class="c1"># Input: the table of exemplary_interval, the share of Exemplary lots of all lots (in %), the title, the axis title</span>
-<span class="c1"># Output: a Plotly figure with one dot per group and a line for its 95 % confidence interval</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">plot_exemplary_interval</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">overall_pct</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">group_title</span><span class="p">):</span>
-    <span class="n">table</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"pct_exemplary"</span><span class="p">,</span> <span class="s2">"lots"</span><span class="p">])</span>  <span class="c1"># highest share at the top</span>
-    <span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">(</span>
-        <span class="n">go</span><span class="o">.</span><span class="n">Scatter</span><span class="p">(</span>
-            <span class="n">x</span><span class="o">=</span><span class="n">table</span><span class="p">[</span><span class="s2">"pct_exemplary"</span><span class="p">],</span>
-            <span class="n">y</span><span class="o">=</span><span class="n">group_axis_labels</span><span class="p">(</span><span class="n">table</span><span class="p">),</span>
-            <span class="n">mode</span><span class="o">=</span><span class="s2">"markers"</span><span class="p">,</span>
-            <span class="n">marker</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="n">CLASS_COLORS</span><span class="p">[</span><span class="s2">"Exemplary"</span><span class="p">],</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">9</span><span class="p">},</span>
-            <span class="c1"># The interval is not symmetric, so the line has its own length on each side of the dot</span>
-            <span class="n">error_x</span><span class="o">=</span><span class="p">{</span>
-                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"data"</span><span class="p">,</span>
-                <span class="s2">"symmetric"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-                <span class="s2">"array"</span><span class="p">:</span> <span class="n">table</span><span class="p">[</span><span class="s2">"ci_high"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"pct_exemplary"</span><span class="p">],</span>
-                <span class="s2">"arrayminus"</span><span class="p">:</span> <span class="n">table</span><span class="p">[</span><span class="s2">"pct_exemplary"</span><span class="p">]</span> <span class="o">-</span> <span class="n">table</span><span class="p">[</span><span class="s2">"ci_low"</span><span class="p">],</span>
-                <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#666666"</span><span class="p">,</span>
-                <span class="s2">"thickness"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="n">customdata</span><span class="o">=</span><span class="n">table</span><span class="p">[[</span><span class="s2">"ci_low"</span><span class="p">,</span> <span class="s2">"ci_high"</span><span class="p">]],</span>
-            <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">"%</span><span class="si">{y}</span><span class="s2">&lt;br&gt;Exemplary: %</span><span class="si">{x:.1f}</span><span class="s2">%&lt;br&gt;95</span><span class="si">% i</span><span class="s2">nterval: %</span><span class="si">{customdata[0]:.1f}</span><span class="s2">% to %</span><span class="si">{customdata[1]:.1f}</span><span class="s2">%"</span>
-            <span class="s2">"&lt;extra&gt;&lt;/extra&gt;"</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="p">)</span>
-    <span class="c1"># Share of Exemplary lots in the whole dataset, to compare each origin with it</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">add_vline</span><span class="p">(</span>
-        <span class="n">x</span><span class="o">=</span><span class="n">overall_pct</span><span class="p">,</span>
-        <span class="n">line_dash</span><span class="o">=</span><span class="s2">"dash"</span><span class="p">,</span>
-        <span class="n">line_color</span><span class="o">=</span><span class="s2">"#999999"</span><span class="p">,</span>
-        <span class="n">annotation_text</span><span class="o">=</span><span class="sa">f</span><span class="s2">"All lots (</span><span class="si">{</span><span class="n">overall_pct</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%)"</span><span class="p">,</span>
-        <span class="n">annotation_position</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>
-        <span class="n">annotation_yanchor</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span>
-        <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
-        <span class="n">xaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Share of Exemplary lots (%), with its 95</span><span class="si">% c</span><span class="s2">onfidence interval"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">103</span><span class="p">]},</span>
-        <span class="n">yaxis_title</span><span class="o">=</span><span class="n">group_title</span><span class="p">,</span>
-        <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">350</span><span class="p">,</span> <span class="mi">22</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">,</span> <span class="n">ticksuffix</span><span class="o">=</span><span class="s2">"%"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
-
-
-<span class="c1"># Function for testing if the total score differs between the groups (Kruskal-Wallis test)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for testing if the total score differs between the groups (Kruskal-Wallis test)</span>
 <span class="c1"># Input: the cleaned dataframe, the column to group by and the minimum number of lots of a group</span>
 <span class="c1"># Output: a dictionary with the number of groups and lots, the H statistic, the p-value and the effect size</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">kruskal_test</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">group_column</span><span class="p">,</span> <span class="n">min_lots</span><span class="o">=</span><span class="n">MIN_LOTS</span><span class="p">):</span>
@@ -9081,6 +9038,14 @@ a.anchor-link {
         <span class="c1"># Epsilon squared, from 0 (no link) to 1 (the group explains the whole order of the scores)</span>
         <span class="s2">"epsilon_squared"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">statistic</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_lots</span> <span class="o">-</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span>
     <span class="p">}</span>
+
+
+<span class="c1"># Function for testing the link between the score and several groupings</span>
+<span class="c1"># Input: the cleaned dataframe and the list of columns to group by</span>
+<span class="c1"># Output: a table with one row per grouping (the result of kruskal_test)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">kruskal_tests</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">columns</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">kruskal_test</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 
 
 <span class="c1"># Six taste scores given by the tasters (the other four are almost always 10 out of 10)</span>
@@ -9116,18 +9081,6 @@ a.anchor-link {
     <span class="p">)</span>
     <span class="n">fig</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">28</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">fig</span>
-
-
-<span class="c1"># Function for computing the share of each processing method in each origin</span>
-<span class="c1"># Input: the cleaned dataframe and the minimum number of lots of an origin</span>
-<span class="c1"># Output: a table with one row per origin and the share of each method in % (a missing method is "Unknown")</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">method_by_country</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">min_lots</span><span class="o">=</span><span class="n">MIN_LOTS</span><span class="p">):</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"country_of_origin"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
-    <span class="n">big</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"country_of_origin"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">counts</span><span class="p">[</span><span class="n">counts</span> <span class="o">&gt;=</span> <span class="n">min_lots</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">)]</span>
-    <span class="c1"># Same "Unknown" group as in quality_profile, so the shares of a row add up to 100 %</span>
-    <span class="n">methods</span> <span class="o">=</span> <span class="n">big</span><span class="p">[</span><span class="s2">"processing_method"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"Unknown"</span><span class="p">)</span>
-    <span class="n">shares</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">big</span><span class="p">[</span><span class="s2">"country_of_origin"</span><span class="p">],</span> <span class="n">methods</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="k">return</span> <span class="n">shares</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"Natural / Dry"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9147,14 +9100,12 @@ a.anchor-link {
 <li>Mexico has the most lots (236), but one of the lowest mean scores (80.89). 30.5 % of its lots are Commercial and only 1.3 % are Exemplary. Honduras (80.88) and Nicaragua (80.46, 26.9 % Commercial) are at the bottom too.</li>
 <li>Some origins are very regular. Colombia (89.9 %), Brazil (89.4 %) and Taiwan (88.0 %) are almost only Specialty. Tanzania has 97.5 % Specialty with a standard deviation of only 1.28 points, Malawi has 100 % Specialty with 0.59 points. Nicaragua has the largest spread (4.08 points).</li>
 <li>The worst lots have 31 serious defects, in Mexico and in Taiwan. Taiwan still has a mean score of 82.00, which shows that the maximum describes one lot and not the origin.</li>
-<li>The confidence intervals show why small groups need care. Papua New Guinea has 100 % Exemplary, but with 1 lot its interval goes from 20.7 % to 100 %. Ethiopia is better than average for sure, because even the low end of its interval (42.2 %) is far above the 8.1 % of all lots. Mexico is below average for sure (interval from 0.4 % to 3.7 %).</li>
 <li>The 16 origins with fewer than 10 lots (47 lots in total) have 6.4 % Exemplary lots, a bit less than the 8.1 % of all lots. One could expect rare origins to be more often Exemplary, if small producers sent only their best lots to the CQI. With our threshold of 10 lots, the data does not show this.</li>
 </ul>
 <p>Quality per processing method</p>
 <ul>
 <li>The gaps between methods are small. The mean scores go from 81.28 (Other) to 82.99 (Unknown). Washed lots, the most common method (811 lots), have a mean of 81.99 and 5.5 % Exemplary. Natural lots (250) have 82.36 and 11.2 % Exemplary.</li>
-<li>The group with the best mean score is the lots with no method (82.99, 17.3 % Exemplary). These lots are not a random sample. The method is missing for all the lots graded in 2010 and for 81.7 % of the lots graded in 2011, and much less in the following years (17.9 % at most, in 2016). It is also missing for 43.2 % of the Ethiopian lots, the best origin.</li>
-<li>The method is linked with the origin. Brazil (60.6 %), Hawaii (54.8 %) and Ethiopia (38.6 %) use natural processing much more than the other origins, while Guatemala, Kenya and Costa Rica wash about 88 % of their lots. So the better result of natural lots can come in part from the origins that use this method.</li>
+<li>The group with the best mean score is the lots with no method (82.99, 17.3 % Exemplary). These lots are not a random sample. The method is missing for all the lots graded in 2010 and for 81.7 % of the lots graded in 2011, and much less in the following years (17.9 % at most, in 2016).</li>
 </ul>
 <p>Statistical test and taste profile</p>
 <ul>
@@ -9273,6 +9224,7 @@ a.anchor-link {
 </tr>
 </tbody>
 </table>
+<p>Why the interval of the lift is computed this way. The lift is the confidence divided by <code>class_share</code>, and <code>class_share</code> has one value for the whole dataset. So if the Wilson interval of the confidence goes from a to b, the interval of the lift goes from a / class_share to b / class_share. It only counts the uncertainty of the confidence (the number of lots with the conditions) and treats <code>class_share</code> as fixed. This is close to true, because <code>class_share</code> rests on all the lots. It is a simple approximation. A Fisher exact test is the exact alternative, but it gives a p-value and not a range of lifts. We use the interval because it answers one clear question. Is the lift above 1 only because of the few lots that we see?</p>
 <h4 id="Choosing-the-thresholds">Choosing the thresholds<a class="anchor-link" href="#Choosing-the-thresholds">¶</a></h4><p>The function <code>compare_thresholds</code> mines the rules with 4 minimum supports and 2 minimum confidences. For each pair it gives the smallest number of lots of a rule (<code>min_lots</code>, support x 1307 rounded up) and the number of rules toward a class (<code>rules</code>). It also gives the number of rules with a lift of at least 1.2 (<code>rules_high_lift</code>), in total and for each class. We chose three thresholds from this table.</p>
 <ul>
 <li>Minimum support 0.01, so a rule needs at least 14 lots. Ethiopia, the best origin of query 1, has 25 Exemplary lots, a support of 0.019. With a minimum support of 0.02 this rule is lost, and with 0.02 and a confidence of 0.3 no rule about Exemplary is left.</li>
@@ -9549,11 +9501,8 @@ a.anchor-link {
         <span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Confidence (</span><span class="si">% o</span><span class="s2">f the lots with the conditions)"</span><span class="p">,</span> <span class="s2">"ticksuffix"</span><span class="p">:</span> <span class="s2">"%"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">105</span><span class="p">]},</span>
         <span class="n">legend_title</span><span class="o">=</span><span class="s2">"Quality class"</span><span class="p">,</span>
         <span class="n">height</span><span class="o">=</span><span class="mi">550</span><span class="p">,</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_x</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">grid_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="c1"># Function for writing a rule as one short label, for the axis of a chart</span>
@@ -9605,10 +9554,8 @@ a.anchor-link {
         <span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Rule (conditions → class)"</span><span class="p">,</span> <span class="s2">"categoryorder"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"categoryarray"</span><span class="p">:</span> <span class="n">rule_labels</span><span class="p">(</span><span class="n">top</span><span class="p">)},</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Quality class"</span><span class="p">,</span> <span class="s2">"traceorder"</span><span class="p">:</span> <span class="s2">"normal"</span><span class="p">},</span>
         <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">30</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_x</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -9624,7 +9571,7 @@ a.anchor-link {
 <h4 id="Going-further.-Rules-over-time-and-a-second-algorithm">Going further. Rules over time and a second algorithm<a class="anchor-link" href="#Going-further.-Rules-over-time-and-a-second-algorithm">¶</a></h4><p>Rules in two periods of grading (<code>compare_periods</code>, <code>plot_period_lift</code>)</p>
 <ul>
 <li>What it represents. If a strong rule is true over the whole dataset or only in some years. The CQI does not grade the same mix of countries every year, so a rule could come from a few years only.</li>
-<li>How it is calculated. The lots are split into two periods of grading, from 2010 to 2013 and from 2014 to 2018. The split gives two periods with a similar number of lots (printed in the main block). In each period, <code>rule_measures</code> computes the number of lots with the conditions, the confidence and the lift of each strong rule again, with the share of the class in this period. NaN means that no lot of the period has the conditions.</li>
+<li>How it is calculated. The table has one row per rule and per period. The lots are split into two periods of grading, from 2010 to 2013 and from 2014 to 2018. The split gives two periods with a similar number of lots (printed in the main block). In each period, <code>rule_measures</code> computes the number of lots with the conditions, the confidence and the lift of each strong rule again, with the share of the class in this period. NaN means that no lot of the period has the conditions.</li>
 <li>How to read it. In the chart, the orange dot is the lift in 2010 to 2013 and the green dot is the lift in 2014 to 2018. The blues are kept for the quality classes. A long gray line means that the rule changed a lot between the two periods. A rule with both dots on the right of the dashed line (lift = 1) holds in both periods.</li>
 </ul>
 <p>FP-Growth instead of Apriori (<code>compare_with_fpgrowth</code>)</p>
@@ -9657,22 +9604,27 @@ a.anchor-link {
 
 <span class="c1"># Function for computing the measures of one rule in each period</span>
 <span class="c1"># Input: the table of items, a dictionary of periods (name and mask of the lots), the two sides of the rule</span>
-<span class="c1"># Output: a dictionary with the rule as text and its lots, confidence and lift in each period</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">period_row</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">periods</span><span class="p">,</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">consequent</span><span class="p">):</span>
-    <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"conditions"</span><span class="p">:</span> <span class="n">items_to_text</span><span class="p">(</span><span class="n">antecedent</span><span class="p">),</span> <span class="s2">"quality_class"</span><span class="p">:</span> <span class="n">rule_class</span><span class="p">(</span><span class="n">consequent</span><span class="p">)}</span>
+<span class="c1"># Output: a list of rows, one per period (the rule as text, the period, the lots, the confidence and the lift)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">period_rows</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">periods</span><span class="p">,</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">consequent</span><span class="p">):</span>
     <span class="n">class_item</span> <span class="o">=</span> <span class="n">only_item</span><span class="p">(</span><span class="n">consequent</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">in_period</span> <span class="ow">in</span> <span class="n">periods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">measures</span> <span class="o">=</span> <span class="n">rule_measures</span><span class="p">(</span><span class="n">items</span><span class="p">[</span><span class="n">in_period</span><span class="p">],</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">class_item</span><span class="p">)</span>
-        <span class="c1"># One column per measure and per period, for example lift_2010-2013</span>
-        <span class="n">row</span><span class="p">[</span><span class="s2">"lots_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">]</span>
-        <span class="n">row</span><span class="p">[</span><span class="s2">"confidence_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"confidence"</span><span class="p">]</span>
-        <span class="n">row</span><span class="p">[</span><span class="s2">"lift_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"lift"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">row</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"conditions"</span><span class="p">:</span> <span class="n">items_to_text</span><span class="p">(</span><span class="n">antecedent</span><span class="p">),</span>
+            <span class="s2">"quality_class"</span><span class="p">:</span> <span class="n">rule_class</span><span class="p">(</span><span class="n">consequent</span><span class="p">),</span>
+            <span class="s2">"period"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+            <span class="s2">"lots"</span><span class="p">:</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">],</span>
+            <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"confidence"</span><span class="p">],</span>
+            <span class="s2">"lift"</span><span class="p">:</span> <span class="n">measures</span><span class="p">[</span><span class="s2">"lift"</span><span class="p">],</span>
+        <span class="p">}</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span>
 
 
 <span class="c1"># Function for checking if the strong rules are the same before and after a given grading year</span>
 <span class="c1"># Input: the table of items, the grading year of each lot, the rules of mine_quality_rules, the split year and the min lift</span>
-<span class="c1"># Output: a table with the lots, the confidence and the lift of each strong rule in each period</span>
+<span class="c1"># Output: a table with one row per strong rule and per period (lots, confidence and lift), the strongest rule first</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">compare_periods</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">years</span><span class="p">,</span> <span class="n">rules</span><span class="p">,</span> <span class="n">split_year</span><span class="o">=</span><span class="mi">2014</span><span class="p">,</span> <span class="n">min_lift</span><span class="o">=</span><span class="mf">1.2</span><span class="p">):</span>
     <span class="n">first_period</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">years</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">split_year</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">second_period</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">split_year</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">years</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
@@ -9682,42 +9634,36 @@ a.anchor-link {
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"compare_periods: </span><span class="si">{</span><span class="n">first_lots</span><span class="si">}</span><span class="s2"> lots in </span><span class="si">{</span><span class="n">first_period</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">second_lots</span><span class="si">}</span><span class="s2"> lots in </span><span class="si">{</span><span class="n">second_period</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">strong</span> <span class="o">=</span> <span class="n">rules</span><span class="p">[</span><span class="n">rules</span><span class="p">[</span><span class="s2">"lift"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">min_lift</span><span class="p">]</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">strong</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
-        <span class="n">row</span> <span class="o">=</span> <span class="n">period_row</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">periods</span><span class="p">,</span> <span class="n">strong</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="s2">"antecedents"</span><span class="p">],</span> <span class="n">strong</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">index</span><span class="p">,</span> <span class="s2">"consequents"</span><span class="p">])</span>
-        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">consequent</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">strong</span><span class="p">[</span><span class="s2">"antecedents"</span><span class="p">],</span> <span class="n">strong</span><span class="p">[</span><span class="s2">"consequents"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">period_rows</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">periods</span><span class="p">,</span> <span class="n">antecedent</span><span class="p">,</span> <span class="n">consequent</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 
 
 <span class="c1"># Function for drawing the lift of the strongest rules in the two periods</span>
-<span class="c1"># Input: the table of compare_periods (in the order of the overall lift) and the number of rules to show</span>
+<span class="c1"># Input: the table of compare_periods (one row per rule and per period, strongest rules first) and the number of rules</span>
 <span class="c1"># Output: a Plotly figure with one line per rule, from its lift in the first period to its lift in the second one</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">plot_period_lift</span><span class="p">(</span><span class="n">comparison</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="mi">15</span><span class="p">):</span>
-    <span class="n">top</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">top_n</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># Plotly draws the first row at the bottom</span>
-    <span class="n">labels</span> <span class="o">=</span> <span class="n">rule_labels</span><span class="p">(</span><span class="n">top</span><span class="p">)</span>
-    <span class="c1"># The two lift columns, for example lift_2010-2013 and lift_2014-2018</span>
-    <span class="n">lift_columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">column</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">comparison</span><span class="o">.</span><span class="n">columns</span> <span class="k">if</span> <span class="n">column</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"lift_"</span><span class="p">)]</span>
-    <span class="n">first_lift</span> <span class="o">=</span> <span class="n">top</span><span class="p">[</span><span class="n">lift_columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-    <span class="n">second_lift</span> <span class="o">=</span> <span class="n">top</span><span class="p">[</span><span class="n">lift_columns</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+    <span class="c1"># The rules come in the order of the overall lift, so the first labels are the strongest rules</span>
+    <span class="n">all_labels</span> <span class="o">=</span> <span class="n">rule_labels</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
+    <span class="n">top_labels</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">all_labels</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">top_n</span><span class="p">))</span>
+    <span class="n">top_labels</span><span class="o">.</span><span class="n">reverse</span><span class="p">()</span>  <span class="c1"># Plotly draws the first row at the bottom</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">comparison</span><span class="p">[</span><span class="n">all_labels</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">top_labels</span><span class="p">)]</span>
+    <span class="n">periods</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">top</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
     <span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">()</span>
     <span class="c1"># Gray line between the two dots of each rule, so the change is easy to see</span>
-    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">top</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
-        <span class="n">label</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
-        <span class="n">fig</span><span class="o">.</span><span class="n">add_scatter</span><span class="p">(</span>
-            <span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="n">first_lift</span><span class="p">[</span><span class="n">index</span><span class="p">],</span> <span class="n">second_lift</span><span class="p">[</span><span class="n">index</span><span class="p">]],</span>
-            <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="n">label</span><span class="p">,</span> <span class="n">label</span><span class="p">],</span>
-            <span class="n">mode</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">,</span>
-            <span class="n">line_color</span><span class="o">=</span><span class="s2">"#cccccc"</span><span class="p">,</span>
-            <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="p">)</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">top_labels</span><span class="p">:</span>
+        <span class="n">lifts</span> <span class="o">=</span> <span class="n">top</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">rule_labels</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">==</span> <span class="n">label</span><span class="p">,</span> <span class="s2">"lift"</span><span class="p">]</span>
+        <span class="n">fig</span><span class="o">.</span><span class="n">add_scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">lifts</span><span class="p">),</span> <span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="n">label</span><span class="p">,</span> <span class="n">label</span><span class="p">],</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"lines"</span><span class="p">,</span> <span class="n">line_color</span><span class="o">=</span><span class="s2">"#cccccc"</span><span class="p">,</span> <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,)</span>
     <span class="c1"># One dot per rule for each period, orange for the first one and green for the second one.</span>
     <span class="c1"># The blues are kept for the quality classes, so a period cannot be read as a class</span>
-    <span class="n">period_colors</span> <span class="o">=</span> <span class="p">{</span><span class="n">lift_columns</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="n">lift_columns</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span> <span class="s2">"#00b894"</span><span class="p">}</span>
-    <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">period_colors</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">period_colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">period</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">periods</span><span class="p">,</span> <span class="n">period_colors</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">top</span><span class="p">[</span><span class="n">top</span><span class="p">[</span><span class="s2">"period"</span><span class="p">]</span> <span class="o">==</span> <span class="n">period</span><span class="p">]</span>
         <span class="n">fig</span><span class="o">.</span><span class="n">add_scatter</span><span class="p">(</span>
-            <span class="n">x</span><span class="o">=</span><span class="n">top</span><span class="p">[</span><span class="n">column</span><span class="p">],</span>
-            <span class="n">y</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
+            <span class="n">x</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="s2">"lift"</span><span class="p">],</span>
+            <span class="n">y</span><span class="o">=</span><span class="n">rule_labels</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span>
             <span class="n">mode</span><span class="o">=</span><span class="s2">"markers"</span><span class="p">,</span>
-            <span class="n">name</span><span class="o">=</span><span class="n">column</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"lift_"</span><span class="p">),</span>
+            <span class="n">name</span><span class="o">=</span><span class="n">period</span><span class="p">,</span>
             <span class="n">marker</span><span class="o">=</span><span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="n">color</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="mi">10</span><span class="p">},</span>
             <span class="n">hovertemplate</span><span class="o">=</span><span class="s2">"%</span><span class="si">{y}</span><span class="s2">&lt;br&gt;Lift: %</span><span class="si">{x:.2f}</span><span class="s2">&lt;extra&gt;&lt;/extra&gt;"</span><span class="p">,</span>
         <span class="p">)</span>
@@ -9734,11 +9680,9 @@ a.anchor-link {
         <span class="n">xaxis_title</span><span class="o">=</span><span class="s2">"Lift (how many times more often than in all lots of the period)"</span><span class="p">,</span>
         <span class="n">yaxis_title</span><span class="o">=</span><span class="s2">"Rule (conditions → class)"</span><span class="p">,</span>
         <span class="n">legend_title</span><span class="o">=</span><span class="s2">"Grading years"</span><span class="p">,</span>
-        <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">30</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
+        <span class="n">height</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="mi">30</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">top_labels</span><span class="p">)</span> <span class="o">+</span> <span class="mi">160</span><span class="p">),</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_xaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_x</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="c1"># Function for checking that FP-Growth finds the same frequent itemsets as Apriori, and comparing their run time</span>
@@ -9995,9 +9939,8 @@ a.anchor-link {
     <span class="n">standard_error</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"std_score"</span><span class="p">]</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">stats</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">])</span>
     <span class="n">stats</span><span class="p">[</span><span class="s2">"ci_low"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"mean_score"</span><span class="p">]</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">standard_error</span>
     <span class="n">stats</span><span class="p">[</span><span class="s2">"ci_high"</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="s2">"mean_score"</span><span class="p">]</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">standard_error</span>
-    <span class="c1"># Share of each quality class in the year, in % (same method as quality_profile)</span>
-    <span class="n">shares</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">years</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">],</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">shares</span> <span class="o">=</span> <span class="n">shares</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">CLASS_ORDER</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">SHARE_COLUMNS</span><span class="p">)</span>
+    <span class="c1"># Share of each quality class in the year, in % (same function as quality_profile)</span>
+    <span class="n">shares</span> <span class="o">=</span> <span class="n">class_shares</span><span class="p">(</span><span class="n">years</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">])</span>
     <span class="n">yearly</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">shares</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">yearly</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 
@@ -10029,9 +9972,8 @@ a.anchor-link {
         <span class="n">xaxis_title</span><span class="o">=</span><span class="s2">"Grading year (number of lots)"</span><span class="p">,</span>
         <span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Share of lots (%)"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="s2">"ticksuffix"</span><span class="p">:</span> <span class="s2">"%"</span><span class="p">},</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Quality class"</span><span class="p">,</span> <span class="s2">"traceorder"</span><span class="p">:</span> <span class="s2">"reversed"</span><span class="p">},</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10292,10 +10234,8 @@ a.anchor-link {
         <span class="n">yaxis_title</span><span class="o">=</span><span class="s2">"Mean total cup points (out of 100)"</span><span class="p">,</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"h"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">},</span>
         <span class="n">height</span><span class="o">=</span><span class="mi">550</span><span class="p">,</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -10428,10 +10368,8 @@ a.anchor-link {
         <span class="n">xaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Grading year"</span><span class="p">,</span> <span class="s2">"dtick"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"tickformat"</span><span class="p">:</span> <span class="s2">"d"</span><span class="p">},</span>
         <span class="n">yaxis_title</span><span class="o">=</span><span class="s2">"Mean total cup points (out of 100)"</span><span class="p">,</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"h"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.2</span><span class="p">},</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">update_yaxes</span><span class="p">(</span><span class="n">showgrid</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gridcolor</span><span class="o">=</span><span class="s2">"#e7e7e7"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">grid_y</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 
 <span class="c1"># Function for computing the share of lots of the main origins in each grading year</span>
@@ -10475,9 +10413,8 @@ a.anchor-link {
         <span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Share of lots (%)"</span><span class="p">,</span> <span class="s2">"range"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">],</span> <span class="s2">"ticksuffix"</span><span class="p">:</span> <span class="s2">"%"</span><span class="p">},</span>
         <span class="c1"># Reversed, so the legend is in the same order as the blocks of the bars (first origin at the bottom)</span>
         <span class="n">legend</span><span class="o">=</span><span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Country of origin"</span><span class="p">,</span> <span class="s2">"traceorder"</span><span class="p">:</span> <span class="s2">"reversed"</span><span class="p">},</span>
-        <span class="n">plot_bgcolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">fig</span>
+    <span class="k">return</span> <span class="n">style_figure</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -11088,21 +11025,37 @@ a.anchor-link {
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"n_init"</span><span class="p">)</span>
 
 
+<span class="c1"># Function for measuring how much one origin keeps its relation with the other origins in one KMeans run</span>
+<span class="c1"># Input: the clusters of the main solution, the clusters of the run (two arrays) and the position of the origin</span>
+<span class="c1"># Output: the share of the other origins that are in the same cluster as this origin in both solutions, or in</span>
+<span class="c1">#         different clusters in both solutions (between 0 and 1)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">origin_run_agreement</span><span class="p">(</span><span class="n">main_labels</span><span class="p">,</span> <span class="n">run_labels</span><span class="p">,</span> <span class="n">origin</span><span class="p">):</span>
+    <span class="n">n_origins</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">main_labels</span><span class="p">)</span>
+    <span class="n">agreeing</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_origins</span><span class="p">):</span>
+        <span class="c1"># An origin is not compared with itself</span>
+        <span class="k">if</span> <span class="n">other</span> <span class="o">==</span> <span class="n">origin</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">together_in_main</span> <span class="o">=</span> <span class="n">main_labels</span><span class="p">[</span><span class="n">origin</span><span class="p">]</span> <span class="o">==</span> <span class="n">main_labels</span><span class="p">[</span><span class="n">other</span><span class="p">]</span>
+        <span class="n">together_in_run</span> <span class="o">=</span> <span class="n">run_labels</span><span class="p">[</span><span class="n">origin</span><span class="p">]</span> <span class="o">==</span> <span class="n">run_labels</span><span class="p">[</span><span class="n">other</span><span class="p">]</span>
+        <span class="c1"># Same relation in both solutions (together in both, or apart in both)</span>
+        <span class="k">if</span> <span class="n">together_in_main</span> <span class="o">==</span> <span class="n">together_in_run</span><span class="p">:</span>
+            <span class="n">agreeing</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">agreeing</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_origins</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+
+
 <span class="c1"># Function for measuring how often each origin stays with the same other origins over many KMeans runs</span>
 <span class="c1"># Input: the scaled features, the number of clusters, the number of starts of each run and the random seeds</span>
 <span class="c1"># Output: a table with one row per origin and its agreement with the main solution in % (lowest first)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">origin_agreement</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">seeds</span><span class="o">=</span><span class="n">STABILITY_SEEDS</span><span class="p">):</span>
     <span class="n">main_labels</span> <span class="o">=</span> <span class="n">fit_kmeans</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
-    <span class="c1"># same_main[i, j] is True when the origins i and j are in the same cluster of the main solution</span>
-    <span class="n">same_main</span> <span class="o">=</span> <span class="n">main_labels</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">==</span> <span class="n">main_labels</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
     <span class="n">n_origins</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
     <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_origins</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="n">seeds</span><span class="p">:</span>
-        <span class="n">labels</span> <span class="o">=</span> <span class="n">fit_kmeans</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
-        <span class="n">same</span> <span class="o">=</span> <span class="n">labels</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">==</span> <span class="n">labels</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
-        <span class="c1"># Share of the other origins with the same relation (same cluster or not) as in the main solution.</span>
-        <span class="c1"># The origin itself always agrees, so it is removed from the count (minus 1)</span>
-        <span class="n">total</span> <span class="o">+=</span> <span class="p">((</span><span class="n">same</span> <span class="o">==</span> <span class="n">same_main</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">n_origins</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">run_labels</span> <span class="o">=</span> <span class="n">fit_kmeans</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">n_init</span><span class="p">,</span> <span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
+        <span class="c1"># Add the agreement of each origin in this run, the mean over the runs is computed below</span>
+        <span class="k">for</span> <span class="n">origin</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_origins</span><span class="p">):</span>
+            <span class="n">total</span><span class="p">[</span><span class="n">origin</span><span class="p">]</span> <span class="o">+=</span> <span class="n">origin_run_agreement</span><span class="p">(</span><span class="n">main_labels</span><span class="p">,</span> <span class="n">run_labels</span><span class="p">,</span> <span class="n">origin</span><span class="p">)</span>
     <span class="n">agreement</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">features</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"pct_agreement"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">agreement</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
 
@@ -12254,6 +12207,31 @@ a.anchor-link {
         <span class="n">slide_figure</span><span class="o">.</span><span class="n">write_image</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">)</span>
         <span class="n">paths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">paths</span>
+
+
+<span class="c1"># Function for writing all the figures of the slides</span>
+<span class="c1"># Input: the folder, two figures of query 3 that are already drawn, the rules table, the table of choose_k,</span>
+<span class="c1">#        the clustered profile of the origins, the scaled features and the quality profile per country</span>
+<span class="c1"># Output: a list with the path of each file written</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_slide_set</span><span class="p">(</span>
+    <span class="n">folder</span><span class="p">,</span> <span class="n">yearly_figure</span><span class="p">,</span> <span class="n">adjusted_figure</span><span class="p">,</span> <span class="n">rules_table</span><span class="p">,</span> <span class="n">k_scores</span><span class="p">,</span> <span class="n">origin_clusters</span><span class="p">,</span> <span class="n">scaled_features</span><span class="p">,</span> <span class="n">country_profile</span>
+<span class="p">):</span>
+    <span class="n">wide_figures</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"yearly_scores"</span><span class="p">:</span> <span class="n">yearly_figure</span><span class="p">,</span>
+        <span class="s2">"adjusted_mean"</span><span class="p">:</span> <span class="n">adjusted_figure</span><span class="p">,</span>
+        <span class="s2">"rules_map"</span><span class="p">:</span> <span class="n">plot_rules_map</span><span class="p">(</span><span class="n">rules_table</span><span class="p">),</span>
+        <span class="s2">"choose_k"</span><span class="p">:</span> <span class="n">plot_choose_k</span><span class="p">(</span><span class="n">k_scores</span><span class="p">),</span>
+        <span class="s2">"cluster_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="s2">"KMeans clusters"</span><span class="p">),</span>
+        <span class="s2">"dbscan_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="s2">"DBSCAN groups"</span><span class="p">),</span>
+        <span class="s2">"dendrogram"</span><span class="p">:</span> <span class="n">plot_dendrogram</span><span class="p">(</span><span class="n">scaled_features</span><span class="p">),</span>
+    <span class="p">}</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="n">export_slide_figures</span><span class="p">(</span><span class="n">wide_figures</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
+    <span class="c1"># The charts with one row per origin are taller, so that no name of origin is hidden</span>
+    <span class="n">tall_figures</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"class_mix_country"</span><span class="p">:</span> <span class="n">plot_class_mix</span><span class="p">(</span><span class="n">country_profile</span><span class="p">,</span> <span class="s2">"Class mix per country"</span><span class="p">,</span> <span class="n">GROUPINGS</span><span class="p">[</span><span class="s2">"country"</span><span class="p">][</span><span class="s2">"axis"</span><span class="p">]),</span>
+    <span class="p">}</span>
+    <span class="n">paths</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">export_slide_figures</span><span class="p">(</span><span class="n">tall_figures</span><span class="p">,</span> <span class="n">folder</span><span class="p">,</span> <span class="n">TALL_WIDTH</span><span class="p">,</span> <span class="n">TALL_HEIGHT</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">paths</span>
 </pre></div>
 </div>
 </div>
@@ -12305,29 +12283,18 @@ a.anchor-link {
     <span class="n">method_profile</span> <span class="o">=</span> <span class="n">quality_profile</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="s2">"processing_method"</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">country_profile</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">method_profile</span><span class="p">)</span>
-    <span class="n">country_axis</span> <span class="o">=</span> <span class="s2">"Country of origin (number of lots)"</span>
-    <span class="n">method_axis</span> <span class="o">=</span> <span class="s2">"Processing method (number of lots)"</span>
+    <span class="n">country_axis</span> <span class="o">=</span> <span class="n">GROUPINGS</span><span class="p">[</span><span class="s2">"country"</span><span class="p">][</span><span class="s2">"axis"</span><span class="p">]</span>
+    <span class="n">method_axis</span> <span class="o">=</span> <span class="n">GROUPINGS</span><span class="p">[</span><span class="s2">"method"</span><span class="p">][</span><span class="s2">"axis"</span><span class="p">]</span>
     <span class="n">plot_class_mix</span><span class="p">(</span><span class="n">country_profile</span><span class="p">,</span> <span class="s2">"Mix of quality classes per country of origin"</span><span class="p">,</span> <span class="n">country_axis</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">plot_class_mix</span><span class="p">(</span><span class="n">method_profile</span><span class="p">,</span> <span class="s2">"Mix of quality classes per processing method"</span><span class="p">,</span> <span class="n">method_axis</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">plot_mean_score</span><span class="p">(</span>
         <span class="n">method_profile</span><span class="p">,</span> <span class="s2">"Mean score per processing method (dot) with one standard deviation (line)"</span><span class="p">,</span> <span class="n">method_axis</span>
     <span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="c1"># Query 1, going further: uncertainty of small origins, statistical test, taste and method per origin</span>
-    <span class="n">country_interval</span> <span class="o">=</span> <span class="n">exemplary_interval</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="s2">"country_of_origin"</span><span class="p">)</span>
-    <span class="n">overall_exemplary</span> <span class="o">=</span> <span class="p">(</span><span class="n">clean_data</span><span class="p">[</span><span class="s2">"quality_class"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Exemplary"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">*</span> <span class="mi">100</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">country_interval</span><span class="p">)</span>
-    <span class="n">plot_exemplary_interval</span><span class="p">(</span>
-        <span class="n">country_interval</span><span class="p">,</span>
-        <span class="n">overall_exemplary</span><span class="p">,</span>
-        <span class="s2">"Share of Exemplary lots per country of origin, with its uncertainty"</span><span class="p">,</span>
-        <span class="n">country_axis</span><span class="p">,</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="n">kruskal_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
-        <span class="n">kruskal_test</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"country_of_origin"</span><span class="p">,</span> <span class="s2">"processing_method"</span><span class="p">]</span>
-    <span class="p">])</span>
+    <span class="c1"># Query 1, going further: statistical test, taste profile and missing method per year</span>
+    <span class="n">kruskal_table</span> <span class="o">=</span> <span class="n">kruskal_tests</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="p">[</span><span class="s2">"country_of_origin"</span><span class="p">,</span> <span class="s2">"processing_method"</span><span class="p">])</span>
     <span class="n">display</span><span class="p">(</span><span class="n">kruskal_table</span><span class="p">)</span>
-    <span class="n">plot_taste_profile</span><span class="p">(</span><span class="n">taste_profile</span><span class="p">(</span><span class="n">clean_data</span><span class="p">))</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="n">display</span><span class="p">(</span><span class="n">method_by_country</span><span class="p">(</span><span class="n">clean_data</span><span class="p">))</span>
+    <span class="n">taste</span> <span class="o">=</span> <span class="n">taste_profile</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
+    <span class="n">plot_taste_profile</span><span class="p">(</span><span class="n">taste</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">display</span><span class="p">(</span><span class="n">missing_by_year</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="s2">"processing_method"</span><span class="p">))</span>
     <span class="c1"># Query 2: frequent patterns (Apriori) between the origin, the production choices and the quality class</span>
     <span class="n">items</span> <span class="o">=</span> <span class="n">build_items</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
@@ -12348,7 +12315,8 @@ a.anchor-link {
     <span class="c1"># Query 3: change of quality over the grading years, and forecast of the mean score for 2019 and 2020</span>
     <span class="n">yearly</span> <span class="o">=</span> <span class="n">yearly_summary</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span>
-    <span class="n">plot_class_share_by_year</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">class_share_figure</span> <span class="o">=</span> <span class="n">plot_class_share_by_year</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span>
+    <span class="n">class_share_figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">trend_model</span> <span class="o">=</span> <span class="n">fit_linear_trend</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span>
     <span class="n">score_forecasts</span> <span class="o">=</span> <span class="n">forecast_all</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">score_forecasts</span><span class="p">)</span>
@@ -12356,15 +12324,18 @@ a.anchor-link {
     <span class="n">score_backtest</span> <span class="o">=</span> <span class="n">backtest</span><span class="p">(</span><span class="n">yearly</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">score_backtest</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">score_backtest</span><span class="p">))</span>
-    <span class="n">plot_yearly_scores</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">yearly_figure</span> <span class="o">=</span> <span class="n">plot_yearly_scores</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">)</span>
+    <span class="n">yearly_figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="c1"># Query 3, going further: robustness of the trend, effect of the mix of origins, share of Exemplary lots</span>
     <span class="n">display</span><span class="p">(</span><span class="n">trend_sensitivity</span><span class="p">(</span><span class="n">yearly</span><span class="p">))</span>
     <span class="n">adjusted_means</span> <span class="o">=</span> <span class="n">adjusted_yearly_mean</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">adjusted_means</span><span class="p">)</span>
-    <span class="n">plot_adjusted_mean</span><span class="p">(</span><span class="n">adjusted_means</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">adjusted_figure</span> <span class="o">=</span> <span class="n">plot_adjusted_mean</span><span class="p">(</span><span class="n">adjusted_means</span><span class="p">)</span>
+    <span class="n">adjusted_figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">origin_mix</span> <span class="o">=</span> <span class="n">origin_mix_by_year</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">origin_mix</span><span class="p">)</span>
-    <span class="n">plot_origin_mix_by_year</span><span class="p">(</span><span class="n">origin_mix</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">origin_mix_figure</span> <span class="o">=</span> <span class="n">plot_origin_mix_by_year</span><span class="p">(</span><span class="n">origin_mix</span><span class="p">)</span>
+    <span class="n">origin_mix_figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">display</span><span class="p">(</span><span class="n">forecast_all</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="s2">"pct_exemplary"</span><span class="p">))</span>
     <span class="n">display</span><span class="p">(</span><span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">backtest</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="s2">"pct_exemplary"</span><span class="p">)))</span>
     <span class="c1"># Query 4: spatial clustering of the origins (center of each country, KMeans on position and quality)</span>
@@ -12377,9 +12348,7 @@ a.anchor-link {
     <span class="n">plot_choose_k</span><span class="p">(</span><span class="n">k_scores</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">origin_clusters</span> <span class="o">=</span> <span class="n">cluster_origins</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="n">N_CLUSTERS</span><span class="p">,</span> <span class="n">CLUSTER_FEATURES</span><span class="p">)</span>
     <span class="n">display_full</span><span class="p">(</span><span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">))</span>
-    <span class="n">plot_origin_map</span><span class="p">(</span>
-        <span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="s2">"Clusters of coffee origins (KMeans on position, quality and altitude)"</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="n">MAP_VIEWS</span><span class="p">[</span><span class="s2">"cluster"</span><span class="p">][</span><span class="s2">"title"</span><span class="p">])</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="c1"># Query 4, going further: stability, weight of the position, Ward, DBSCAN and clustering on taste</span>
     <span class="n">display</span><span class="p">(</span><span class="n">cluster_stability</span><span class="p">(</span><span class="n">scaled_features</span><span class="p">,</span> <span class="n">N_CLUSTERS</span><span class="p">))</span>
     <span class="n">display</span><span class="p">(</span><span class="n">origin_agreement</span><span class="p">(</span><span class="n">scaled_features</span><span class="p">,</span> <span class="n">N_CLUSTERS</span><span class="p">))</span>
@@ -12390,31 +12359,25 @@ a.anchor-link {
     <span class="n">display_full</span><span class="p">(</span><span class="n">compare_dbscan_eps</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">))</span>
     <span class="n">origin_clusters</span> <span class="o">=</span> <span class="n">dbscan_origins</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">)</span>
     <span class="n">display_full</span><span class="p">(</span><span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">))</span>
-    <span class="n">plot_origin_map</span><span class="p">(</span>
-        <span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Groups of nearby origins (DBSCAN, haversine distance, eps = </span><span class="si">{</span><span class="n">DBSCAN_EPS_KM</span><span class="si">}</span><span class="s2"> km)"</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">MAP_VIEWS</span><span class="p">[</span><span class="s2">"dbscan"</span><span class="p">][</span><span class="s2">"title"</span><span class="p">])</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">origin_clusters</span> <span class="o">=</span> <span class="n">add_taste_scores</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="n">origin_clusters</span><span class="p">)</span>
     <span class="n">taste_features</span> <span class="o">=</span> <span class="n">scale_features</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="n">TASTE_SCORES</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">choose_k</span><span class="p">(</span><span class="n">taste_features</span><span class="p">))</span>
     <span class="n">origin_clusters</span> <span class="o">=</span> <span class="n">cluster_origins</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="n">TASTE_CLUSTERS</span><span class="p">,</span> <span class="n">TASTE_SCORES</span><span class="p">,</span> <span class="s2">"taste_cluster"</span><span class="p">)</span>
     <span class="n">display_full</span><span class="p">(</span><span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"taste_cluster"</span><span class="p">,</span> <span class="n">SUMMARY_COLUMNS</span> <span class="o">+</span> <span class="n">TASTE_SCORES</span><span class="p">))</span>
-    <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"taste_cluster"</span><span class="p">,</span> <span class="s2">"Clusters of coffee origins on the six taste scores only"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"taste_cluster"</span><span class="p">,</span> <span class="n">MAP_VIEWS</span><span class="p">[</span><span class="s2">"taste_cluster"</span><span class="p">][</span><span class="s2">"title"</span><span class="p">])</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
     <span class="n">display</span><span class="p">(</span><span class="n">compare_groupings</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"ward_cluster"</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="s2">"taste_cluster"</span><span class="p">]))</span>
     <span class="c1"># Step 4: Dashboard</span>
     <span class="c1"># Same tables and figures as the queries above, so the dashboard and the notebook show the same numbers</span>
     <span class="n">dashboard_tables</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"country"</span><span class="p">:</span> <span class="n">country_profile</span><span class="p">,</span>
         <span class="s2">"method"</span><span class="p">:</span> <span class="n">method_profile</span><span class="p">,</span>
-        <span class="s2">"taste"</span><span class="p">:</span> <span class="n">taste_profile</span><span class="p">(</span><span class="n">clean_data</span><span class="p">),</span>
+        <span class="s2">"taste"</span><span class="p">:</span> <span class="n">taste</span><span class="p">,</span>
         <span class="s2">"rules"</span><span class="p">:</span> <span class="n">rules_table</span><span class="p">,</span>
         <span class="s2">"origins"</span><span class="p">:</span> <span class="n">origin_clusters</span><span class="p">,</span>
     <span class="p">}</span>
-    <span class="n">temporal_figures</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">plot_yearly_scores</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">),</span>
-        <span class="n">plot_class_share_by_year</span><span class="p">(</span><span class="n">yearly</span><span class="p">),</span>
-        <span class="n">plot_adjusted_mean</span><span class="p">(</span><span class="n">adjusted_means</span><span class="p">),</span>
-        <span class="n">plot_origin_mix_by_year</span><span class="p">(</span><span class="n">origin_mix</span><span class="p">),</span>
-    <span class="p">]</span>
+    <span class="c1"># The four figures of query 3 are already drawn above, so they are reused</span>
+    <span class="n">temporal_figures</span> <span class="o">=</span> <span class="p">[</span><span class="n">yearly_figure</span><span class="p">,</span> <span class="n">class_share_figure</span><span class="p">,</span> <span class="n">adjusted_figure</span><span class="p">,</span> <span class="n">origin_mix_figure</span><span class="p">]</span>
     <span class="n">reading_texts</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"grouping"</span><span class="p">:</span> <span class="n">grouping_text</span><span class="p">(</span><span class="n">country_profile</span><span class="p">,</span> <span class="n">kruskal_table</span><span class="p">),</span>
         <span class="s2">"patterns"</span><span class="p">:</span> <span class="n">patterns_text</span><span class="p">(</span><span class="n">rules_table</span><span class="p">),</span>
@@ -12426,22 +12389,16 @@ a.anchor-link {
     <span class="n">export_dashboard_html</span><span class="p">(</span><span class="n">dashboard_tables</span><span class="p">,</span> <span class="n">temporal_figures</span><span class="p">,</span> <span class="n">reading_texts</span><span class="p">,</span> <span class="n">numbers</span><span class="p">,</span> <span class="n">project_dir</span> <span class="o">/</span> <span class="n">DASHBOARD_HTML</span><span class="p">)</span>
     <span class="c1"># Figures of the slides in presentation/figures/, only when EXPORT_SLIDE_FIGURES is True (it needs Chrome)</span>
     <span class="k">if</span> <span class="n">EXPORT_SLIDE_FIGURES</span><span class="p">:</span>
-        <span class="n">slides_dir</span> <span class="o">=</span> <span class="n">project_dir</span> <span class="o">/</span> <span class="n">SLIDE_FIGURES_DIR</span>
-        <span class="n">wide_figures</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"yearly_scores"</span><span class="p">:</span> <span class="n">plot_yearly_scores</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">),</span>
-            <span class="s2">"adjusted_mean"</span><span class="p">:</span> <span class="n">plot_adjusted_mean</span><span class="p">(</span><span class="n">adjusted_means</span><span class="p">),</span>
-            <span class="s2">"rules_map"</span><span class="p">:</span> <span class="n">plot_rules_map</span><span class="p">(</span><span class="n">rules_table</span><span class="p">),</span>
-            <span class="s2">"choose_k"</span><span class="p">:</span> <span class="n">plot_choose_k</span><span class="p">(</span><span class="n">k_scores</span><span class="p">),</span>
-            <span class="s2">"cluster_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="s2">"KMeans clusters"</span><span class="p">),</span>
-            <span class="s2">"dbscan_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="s2">"DBSCAN groups"</span><span class="p">),</span>
-            <span class="s2">"dendrogram"</span><span class="p">:</span> <span class="n">plot_dendrogram</span><span class="p">(</span><span class="n">scaled_features</span><span class="p">),</span>
-        <span class="p">}</span>
-        <span class="n">export_slide_figures</span><span class="p">(</span><span class="n">wide_figures</span><span class="p">,</span> <span class="n">slides_dir</span><span class="p">)</span>
-        <span class="c1"># The charts with one row per origin are taller, so that no name of origin is hidden</span>
-        <span class="n">tall_figures</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"class_mix_country"</span><span class="p">:</span> <span class="n">plot_class_mix</span><span class="p">(</span><span class="n">country_profile</span><span class="p">,</span> <span class="s2">"Class mix per country"</span><span class="p">,</span> <span class="n">country_axis</span><span class="p">),</span>
-        <span class="p">}</span>
-        <span class="n">export_slide_figures</span><span class="p">(</span><span class="n">tall_figures</span><span class="p">,</span> <span class="n">slides_dir</span><span class="p">,</span> <span class="n">TALL_WIDTH</span><span class="p">,</span> <span class="n">TALL_HEIGHT</span><span class="p">)</span>
+        <span class="n">export_slide_set</span><span class="p">(</span>
+            <span class="n">project_dir</span> <span class="o">/</span> <span class="n">SLIDE_FIGURES_DIR</span><span class="p">,</span>
+            <span class="n">yearly_figure</span><span class="p">,</span>
+            <span class="n">adjusted_figure</span><span class="p">,</span>
+            <span class="n">rules_table</span><span class="p">,</span>
+            <span class="n">k_scores</span><span class="p">,</span>
+            <span class="n">origin_clusters</span><span class="p">,</span>
+            <span class="n">scaled_features</span><span class="p">,</span>
+            <span class="n">country_profile</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">build_dashboard</span><span class="p">(</span><span class="n">dashboard_tables</span><span class="p">,</span> <span class="n">temporal_figures</span><span class="p">,</span> <span class="n">reading_texts</span><span class="p">,</span> <span class="n">numbers</span><span class="p">)</span>
     <span class="n">run_dashboard</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">RUN_DASHBOARD</span><span class="p">)</span>
 </pre></div>
@@ -13609,331 +13566,6 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <thead>
 <tr style="text-align: right;">
 <th></th>
-<th>lots</th>
-<th>exemplary_lots</th>
-<th>pct_exemplary</th>
-<th>ci_low</th>
-<th>ci_high</th>
-</tr>
-<tr>
-<th>country_of_origin</th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th>Papua New Guinea</th>
-<td>1</td>
-<td>1</td>
-<td>100.0</td>
-<td>20.7</td>
-<td>100.0</td>
-</tr>
-<tr>
-<th>Ethiopia</th>
-<td>44</td>
-<td>25</td>
-<td>56.8</td>
-<td>42.2</td>
-<td>70.3</td>
-</tr>
-<tr>
-<th>Panama</th>
-<td>4</td>
-<td>2</td>
-<td>50.0</td>
-<td>15.0</td>
-<td>85.0</td>
-</tr>
-<tr>
-<th>Kenya</th>
-<td>25</td>
-<td>8</td>
-<td>32.0</td>
-<td>17.2</td>
-<td>51.6</td>
-</tr>
-<tr>
-<th>Uganda</th>
-<td>26</td>
-<td>7</td>
-<td>26.9</td>
-<td>13.7</td>
-<td>46.1</td>
-</tr>
-<tr>
-<th>Peru</th>
-<td>10</td>
-<td>2</td>
-<td>20.0</td>
-<td>5.7</td>
-<td>51.0</td>
-</tr>
-<tr>
-<th>El Salvador</th>
-<td>21</td>
-<td>3</td>
-<td>14.3</td>
-<td>5.0</td>
-<td>34.6</td>
-</tr>
-<tr>
-<th>United States (Hawaii)</th>
-<td>73</td>
-<td>10</td>
-<td>13.7</td>
-<td>7.6</td>
-<td>23.4</td>
-</tr>
-<tr>
-<th>China</th>
-<td>16</td>
-<td>2</td>
-<td>12.5</td>
-<td>3.5</td>
-<td>36.0</td>
-</tr>
-<tr>
-<th>Costa Rica</th>
-<td>51</td>
-<td>5</td>
-<td>9.8</td>
-<td>4.3</td>
-<td>21.0</td>
-</tr>
-<tr>
-<th>Indonesia</th>
-<td>21</td>
-<td>2</td>
-<td>9.5</td>
-<td>2.7</td>
-<td>28.9</td>
-</tr>
-<tr>
-<th>Colombia</th>
-<td>189</td>
-<td>13</td>
-<td>6.9</td>
-<td>4.1</td>
-<td>11.4</td>
-</tr>
-<tr>
-<th>Brazil</th>
-<td>132</td>
-<td>8</td>
-<td>6.1</td>
-<td>3.1</td>
-<td>11.5</td>
-</tr>
-<tr>
-<th>Guatemala</th>
-<td>180</td>
-<td>9</td>
-<td>5.0</td>
-<td>2.7</td>
-<td>9.2</td>
-</tr>
-<tr>
-<th>Nicaragua</th>
-<td>26</td>
-<td>1</td>
-<td>3.8</td>
-<td>0.7</td>
-<td>18.9</td>
-</tr>
-<tr>
-<th>Thailand</th>
-<td>32</td>
-<td>1</td>
-<td>3.1</td>
-<td>0.6</td>
-<td>15.7</td>
-</tr>
-<tr>
-<th>Taiwan</th>
-<td>75</td>
-<td>2</td>
-<td>2.7</td>
-<td>0.7</td>
-<td>9.2</td>
-</tr>
-<tr>
-<th>Tanzania</th>
-<td>40</td>
-<td>1</td>
-<td>2.5</td>
-<td>0.4</td>
-<td>12.9</td>
-</tr>
-<tr>
-<th>Honduras</th>
-<td>52</td>
-<td>1</td>
-<td>1.9</td>
-<td>0.3</td>
-<td>10.1</td>
-</tr>
-<tr>
-<th>Mexico</th>
-<td>236</td>
-<td>3</td>
-<td>1.3</td>
-<td>0.4</td>
-<td>3.7</td>
-</tr>
-<tr>
-<th>Burundi</th>
-<td>2</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>65.8</td>
-</tr>
-<tr>
-<th>Laos</th>
-<td>3</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>56.1</td>
-</tr>
-<tr>
-<th>Japan</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>India</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>Cote d'Ivoire</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>Ecuador</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>Haiti</th>
-<td>6</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>39.0</td>
-</tr>
-<tr>
-<th>Mauritius</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>Malawi</th>
-<td>11</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>25.9</td>
-</tr>
-<tr>
-<th>Myanmar</th>
-<td>8</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>32.4</td>
-</tr>
-<tr>
-<th>Philippines</th>
-<td>5</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>43.4</td>
-</tr>
-<tr>
-<th>Rwanda</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-<tr>
-<th>United States (Puerto Rico)</th>
-<td>4</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>49.0</td>
-</tr>
-<tr>
-<th>Vietnam</th>
-<td>7</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>35.4</td>
-</tr>
-<tr>
-<th>Zambia</th>
-<td>1</td>
-<td>0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>79.3</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
-<div>
-<style scoped="">
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-<thead>
-<tr style="text-align: right;">
-<th></th>
 <th>grouping</th>
 <th>groups</th>
 <th>lots</th>
@@ -13968,221 +13600,6 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
-<div>
-<style scoped="">
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-<thead>
-<tr style="text-align: right;">
-<th>processing_method</th>
-<th>Natural / Dry</th>
-<th>Other</th>
-<th>Pulped natural / honey</th>
-<th>Semi-washed / Semi-pulped</th>
-<th>Unknown</th>
-<th>Washed / Wet</th>
-</tr>
-<tr>
-<th>country_of_origin</th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-<th></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th>Brazil</th>
-<td>60.6</td>
-<td>0.8</td>
-<td>5.3</td>
-<td>18.2</td>
-<td>10.6</td>
-<td>4.5</td>
-</tr>
-<tr>
-<th>United States (Hawaii)</th>
-<td>54.8</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>32.9</td>
-<td>12.3</td>
-</tr>
-<tr>
-<th>Ethiopia</th>
-<td>38.6</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>43.2</td>
-<td>18.2</td>
-</tr>
-<tr>
-<th>Uganda</th>
-<td>26.9</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>3.8</td>
-<td>0.0</td>
-<td>69.2</td>
-</tr>
-<tr>
-<th>Honduras</th>
-<td>26.9</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>5.8</td>
-<td>67.3</td>
-</tr>
-<tr>
-<th>China</th>
-<td>18.8</td>
-<td>0.0</td>
-<td>6.2</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>75.0</td>
-</tr>
-<tr>
-<th>Taiwan</th>
-<td>17.3</td>
-<td>12.0</td>
-<td>2.7</td>
-<td>12.0</td>
-<td>6.7</td>
-<td>49.3</td>
-</tr>
-<tr>
-<th>Nicaragua</th>
-<td>15.4</td>
-<td>11.5</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>30.8</td>
-<td>42.3</td>
-</tr>
-<tr>
-<th>Colombia</th>
-<td>14.3</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>18.5</td>
-<td>67.2</td>
-</tr>
-<tr>
-<th>Indonesia</th>
-<td>9.5</td>
-<td>23.8</td>
-<td>0.0</td>
-<td>23.8</td>
-<td>14.3</td>
-<td>28.6</td>
-</tr>
-<tr>
-<th>Kenya</th>
-<td>8.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>4.0</td>
-<td>88.0</td>
-</tr>
-<tr>
-<th>Mexico</th>
-<td>7.2</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>5.9</td>
-<td>3.0</td>
-<td>83.9</td>
-</tr>
-<tr>
-<th>Thailand</th>
-<td>6.2</td>
-<td>0.0</td>
-<td>3.1</td>
-<td>0.0</td>
-<td>34.4</td>
-<td>56.2</td>
-</tr>
-<tr>
-<th>Guatemala</th>
-<td>5.6</td>
-<td>1.1</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>4.4</td>
-<td>88.9</td>
-</tr>
-<tr>
-<th>El Salvador</th>
-<td>4.8</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>4.8</td>
-<td>19.0</td>
-<td>71.4</td>
-</tr>
-<tr>
-<th>Tanzania</th>
-<td>2.5</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>2.5</td>
-<td>2.5</td>
-<td>92.5</td>
-</tr>
-<tr>
-<th>Costa Rica</th>
-<td>0.0</td>
-<td>2.0</td>
-<td>3.9</td>
-<td>2.0</td>
-<td>3.9</td>
-<td>88.2</td>
-</tr>
-<tr>
-<th>Malawi</th>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>100.0</td>
-</tr>
-<tr>
-<th>Peru</th>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>0.0</td>
-<td>20.0</td>
-<td>80.0</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
@@ -15477,12 +14894,10 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <th></th>
 <th>conditions</th>
 <th>quality_class</th>
-<th>lots_2010-2013</th>
-<th>confidence_2010-2013</th>
-<th>lift_2010-2013</th>
-<th>lots_2014-2018</th>
-<th>confidence_2014-2018</th>
-<th>lift_2014-2018</th>
+<th>period</th>
+<th>lots</th>
+<th>confidence</th>
+<th>lift</th>
 </tr>
 </thead>
 <tbody>
@@ -15490,466 +14905,104 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <th>0</th>
 <td>country=Ethiopia</td>
 <td>Exemplary</td>
+<td>2010-2013</td>
 <td>21</td>
 <td>0.524</td>
 <td>6.024</td>
+</tr>
+<tr>
+<th>1</th>
+<td>country=Ethiopia</td>
+<td>Exemplary</td>
+<td>2014-2018</td>
 <td>23</td>
 <td>0.609</td>
 <td>7.992</td>
 </tr>
 <tr>
-<th>1</th>
+<th>2</th>
 <td>country=Ethiopia + altitude=1500 m and above</td>
 <td>Exemplary</td>
+<td>2010-2013</td>
 <td>9</td>
 <td>0.444</td>
 <td>5.111</td>
+</tr>
+<tr>
+<th>3</th>
+<td>country=Ethiopia + altitude=1500 m and above</td>
+<td>Exemplary</td>
+<td>2014-2018</td>
 <td>20</td>
 <td>0.600</td>
 <td>7.878</td>
 </tr>
 <tr>
-<th>2</th>
+<th>4</th>
 <td>processing=Natural + altitude=1500 m and above</td>
 <td>Exemplary</td>
+<td>2010-2013</td>
 <td>10</td>
 <td>0.100</td>
 <td>1.150</td>
-<td>32</td>
-<td>0.469</td>
-<td>6.155</td>
 </tr>
 <tr>
-<th>3</th>
-<td>variety=Other + altitude=1500 m and above</td>
-<td>Exemplary</td>
-<td>13</td>
-<td>0.231</td>
-<td>2.654</td>
-<td>90</td>
-<td>0.244</td>
-<td>3.209</td>
+<th>...</th>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
+<td>...</td>
 </tr>
 <tr>
-<th>4</th>
-<td>country=United States (Hawaii) + processing=Na...</td>
-<td>Commercial</td>
-<td>21</td>
-<td>0.190</td>
-<td>1.065</td>
-<td>19</td>
-<td>0.526</td>
-<td>5.256</td>
-</tr>
-<tr>
-<th>5</th>
-<td>country=Mexico + processing=Washed</td>
-<td>Commercial</td>
-<td>172</td>
-<td>0.360</td>
-<td>2.015</td>
-<td>26</td>
-<td>0.115</td>
-<td>1.152</td>
-</tr>
-<tr>
-<th>6</th>
-<td>country=Mexico + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>139</td>
-<td>0.360</td>
-<td>2.010</td>
-<td>22</td>
-<td>0.091</td>
-<td>0.908</td>
-</tr>
-<tr>
-<th>7</th>
-<td>country=Mexico + variety=Typica</td>
-<td>Commercial</td>
-<td>125</td>
-<td>0.336</td>
-<td>1.878</td>
-<td>12</td>
-<td>0.167</td>
-<td>1.664</td>
-</tr>
-<tr>
-<th>8</th>
-<td>variety=Typica + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>96</td>
-<td>0.333</td>
-<td>1.863</td>
-<td>18</td>
-<td>0.167</td>
-<td>1.664</td>
-</tr>
-<tr>
-<th>9</th>
-<td>country=Mexico</td>
-<td>Commercial</td>
-<td>205</td>
-<td>0.337</td>
-<td>1.881</td>
-<td>31</td>
-<td>0.097</td>
-<td>0.966</td>
-</tr>
-<tr>
-<th>10</th>
-<td>variety=Typica + processing=Washed</td>
-<td>Commercial</td>
-<td>122</td>
-<td>0.320</td>
-<td>1.787</td>
-<td>33</td>
-<td>0.212</td>
-<td>2.118</td>
-</tr>
-<tr>
-<th>11</th>
-<td>variety=Typica</td>
-<td>Commercial</td>
-<td>159</td>
-<td>0.289</td>
-<td>1.617</td>
-<td>52</td>
-<td>0.173</td>
-<td>1.728</td>
-</tr>
-<tr>
-<th>12</th>
-<td>variety=Other</td>
-<td>Exemplary</td>
-<td>54</td>
-<td>0.148</td>
-<td>1.704</td>
-<td>156</td>
-<td>0.154</td>
-<td>2.020</td>
-</tr>
-<tr>
-<th>13</th>
-<td>processing=Washed + altitude=below 1000 m</td>
-<td>Commercial</td>
-<td>36</td>
-<td>0.250</td>
-<td>1.397</td>
-<td>40</td>
-<td>0.225</td>
-<td>2.247</td>
-</tr>
-<tr>
-<th>14</th>
-<td>processing=Washed + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>178</td>
-<td>0.320</td>
-<td>1.790</td>
-<td>168</td>
-<td>0.143</td>
-<td>1.427</td>
-</tr>
-<tr>
-<th>15</th>
-<td>country=Guatemala + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>46</td>
-<td>0.217</td>
-<td>1.215</td>
-<td>40</td>
-<td>0.250</td>
-<td>2.496</td>
-</tr>
-<tr>
-<th>16</th>
-<td>variety=Other + processing=Washed</td>
-<td>Exemplary</td>
-<td>36</td>
-<td>0.167</td>
-<td>1.917</td>
-<td>124</td>
-<td>0.121</td>
-<td>1.588</td>
-</tr>
-<tr>
-<th>17</th>
-<td>altitude=1500 m and above</td>
-<td>Exemplary</td>
-<td>153</td>
-<td>0.098</td>
-<td>1.127</td>
-<td>228</td>
-<td>0.154</td>
-<td>2.016</td>
-</tr>
-<tr>
-<th>18</th>
-<td>country=United States (Hawaii)</td>
-<td>Commercial</td>
-<td>54</td>
-<td>0.111</td>
-<td>0.621</td>
-<td>19</td>
-<td>0.526</td>
-<td>5.256</td>
-</tr>
-<tr>
-<th>19</th>
-<td>variety=Bourbon + processing=Washed</td>
-<td>Commercial</td>
-<td>89</td>
-<td>0.315</td>
-<td>1.758</td>
-<td>81</td>
-<td>0.111</td>
-<td>1.110</td>
-</tr>
-<tr>
-<th>20</th>
-<td>variety=Other + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>22</td>
-<td>0.182</td>
-<td>1.016</td>
-<td>47</td>
-<td>0.234</td>
-<td>2.337</td>
-</tr>
-<tr>
-<th>21</th>
-<td>country=Guatemala + variety=Bourbon</td>
-<td>Commercial</td>
-<td>59</td>
-<td>0.305</td>
-<td>1.705</td>
-<td>60</td>
-<td>0.117</td>
-<td>1.165</td>
-</tr>
-<tr>
-<th>22</th>
-<td>country=Guatemala + processing=Washed</td>
-<td>Commercial</td>
-<td>68</td>
-<td>0.265</td>
-<td>1.479</td>
-<td>92</td>
-<td>0.152</td>
-<td>1.520</td>
-</tr>
-<tr>
-<th>23</th>
-<td>altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>255</td>
-<td>0.255</td>
-<td>1.425</td>
-<td>249</td>
-<td>0.124</td>
-<td>1.243</td>
-</tr>
-<tr>
-<th>24</th>
-<td>processing=Natural</td>
-<td>Exemplary</td>
-<td>78</td>
-<td>0.128</td>
-<td>1.474</td>
-<td>172</td>
-<td>0.105</td>
-<td>1.374</td>
-</tr>
-<tr>
-<th>25</th>
-<td>country=Guatemala</td>
-<td>Commercial</td>
-<td>79</td>
-<td>0.241</td>
-<td>1.344</td>
-<td>101</td>
-<td>0.139</td>
-<td>1.384</td>
-</tr>
-<tr>
-<th>26</th>
-<td>variety=Bourbon + altitude=1000-1500 m</td>
-<td>Commercial</td>
-<td>71</td>
-<td>0.239</td>
-<td>1.338</td>
-<td>50</td>
-<td>0.100</td>
-<td>0.999</td>
-</tr>
-<tr>
-<th>27</th>
-<td>country=Tanzania + variety=Other</td>
-<td>Specialty</td>
-<td>1</td>
-<td>1.000</td>
-<td>1.362</td>
-<td>28</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>28</th>
-<td>variety=Yellow Bourbon + processing=Natural</td>
-<td>Specialty</td>
-<td>2</td>
-<td>1.000</td>
-<td>1.362</td>
-<td>14</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>29</th>
-<td>variety=Yellow Bourbon + altitude=1000-1500 m</td>
-<td>Specialty</td>
-<td>6</td>
-<td>1.000</td>
-<td>1.362</td>
-<td>8</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>30</th>
-<td>country=Tanzania + altitude=1500 m and above</td>
-<td>Specialty</td>
-<td>0</td>
-<td>NaN</td>
-<td>NaN</td>
-<td>28</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>31</th>
-<td>country=Tanzania + processing=Washed</td>
-<td>Specialty</td>
-<td>1</td>
-<td>1.000</td>
-<td>1.362</td>
-<td>36</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>32</th>
-<td>country=Tanzania</td>
-<td>Specialty</td>
-<td>2</td>
-<td>0.500</td>
-<td>0.681</td>
-<td>38</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>33</th>
-<td>country=Brazil + altitude=below 1000 m</td>
-<td>Specialty</td>
-<td>6</td>
-<td>1.000</td>
-<td>1.362</td>
-<td>28</td>
-<td>0.964</td>
-<td>1.171</td>
-</tr>
-<tr>
-<th>34</th>
-<td>variety=Bourbon</td>
-<td>Commercial</td>
-<td>105</td>
-<td>0.267</td>
-<td>1.490</td>
-<td>121</td>
-<td>0.083</td>
-<td>0.825</td>
-</tr>
-<tr>
-<th>35</th>
-<td>country=Guatemala + variety=Caturra</td>
-<td>Specialty</td>
-<td>11</td>
-<td>0.909</td>
-<td>1.238</td>
-<td>18</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>36</th>
-<td>country=Honduras + variety=Caturra</td>
-<td>Specialty</td>
-<td>0</td>
-<td>NaN</td>
-<td>NaN</td>
-<td>22</td>
-<td>0.955</td>
-<td>1.159</td>
-</tr>
-<tr>
-<th>37</th>
-<td>country=Brazil + variety=Mundo Novo</td>
-<td>Specialty</td>
-<td>14</td>
-<td>0.929</td>
-<td>1.265</td>
-<td>6</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>38</th>
-<td>variety=Caturra + altitude=below 1000 m</td>
-<td>Specialty</td>
-<td>7</td>
-<td>0.857</td>
-<td>1.168</td>
-<td>13</td>
-<td>1.000</td>
-<td>1.214</td>
-</tr>
-<tr>
-<th>39</th>
+<th>79</th>
 <td>country=Brazil + variety=Catuai</td>
 <td>Specialty</td>
-<td>4</td>
-<td>1.000</td>
-<td>1.362</td>
+<td>2014-2018</td>
 <td>15</td>
 <td>0.933</td>
 <td>1.133</td>
 </tr>
 <tr>
-<th>40</th>
+<th>80</th>
 <td>variety=Catuai + processing=Natural</td>
 <td>Specialty</td>
+<td>2010-2013</td>
 <td>2</td>
 <td>1.000</td>
 <td>1.362</td>
+</tr>
+<tr>
+<th>81</th>
+<td>variety=Catuai + processing=Natural</td>
+<td>Specialty</td>
+<td>2014-2018</td>
 <td>16</td>
 <td>0.938</td>
 <td>1.138</td>
 </tr>
 <tr>
-<th>41</th>
+<th>82</th>
 <td>country=Costa Rica + altitude=1500 m and above</td>
 <td>Specialty</td>
+<td>2010-2013</td>
 <td>2</td>
 <td>1.000</td>
 <td>1.362</td>
+</tr>
+<tr>
+<th>83</th>
+<td>country=Costa Rica + altitude=1500 m and above</td>
+<td>Specialty</td>
+<td>2014-2018</td>
 <td>16</td>
 <td>0.938</td>
 <td>1.138</td>
 </tr>
 </tbody>
 </table>
+<p>84 rows × 6 columns</p>
 </div>
 </div>
 </div>
@@ -15989,14 +15042,14 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <td>Apriori</td>
 <td>369</td>
 <td>True</td>
-<td>5.8</td>
+<td>1.8</td>
 </tr>
 <tr>
 <th>1</th>
 <td>FP-Growth</td>
 <td>369</td>
 <td>True</td>
-<td>8.9</td>
+<td>4.4</td>
 </tr>
 </tbody>
 </table>
@@ -18463,7 +17516,7 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Static copy of the dashboard written to ../presentation/Ouabdesselam_dashboard.html
-Dash app running on http://127.0.0.1:8050/
+Dashboard not started (RUN_DASHBOARD=0). Its static copy is in presentation/Ouabdesselam_dashboard.html
 </pre>
 </div>
 </div>
