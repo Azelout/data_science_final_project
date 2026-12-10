@@ -7863,8 +7863,9 @@ a.anchor-link {
 </li>
 <li><a href="#sec-3-7">3.7 Query 4. Spatial (clustering of the origins)</a><ul>
 <li><a href="#sec-3-7-clustering-method">Clustering method</a></li>
-<li><a href="#sec-3-7-features-of-the-clustering">Features of the clustering</a></li>
-<li><a href="#sec-3-7-method">Method</a></li>
+<li><a href="#sec-3-7-step-1-dbscan-on-the-position">Step 1. DBSCAN on the position</a></li>
+<li><a href="#sec-3-7-features-of-the-clustering">Step 2. Features of the KMeans clustering</a></li>
+<li><a href="#sec-3-7-method">Step 2. KMeans method</a></li>
 <li><a href="#sec-3-7-indicators">Indicators</a></li>
 <li><a href="#sec-3-7-charts">Charts</a></li>
 <li><a href="#sec-3-7-what-the-spatial-query-shows">What the spatial query shows</a></li>
@@ -7899,7 +7900,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [95]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
@@ -7915,10 +7916,11 @@ a.anchor-link {
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.formula.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">smf</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dash</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dash</span><span class="p">,</span> <span class="n">Input</span><span class="p">,</span> <span class="n">Output</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">dcc</span><span class="p">,</span> <span class="n">html</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dash</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dash</span><span class="p">,</span> <span class="n">Input</span><span class="p">,</span> <span class="n">Output</span><span class="p">,</span> <span class="n">State</span><span class="p">,</span> <span class="n">ctx</span><span class="p">,</span> <span class="n">dcc</span><span class="p">,</span> <span class="n">html</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">mlxtend.frequent_patterns</span><span class="w"> </span><span class="kn">import</span> <span class="n">apriori</span><span class="p">,</span> <span class="n">association_rules</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">DBSCAN</span><span class="p">,</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">haversine_distances</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
 </pre></div>
 </div>
@@ -8097,7 +8099,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [96]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Kaggle handle of the dataset, with a fixed version so the results can be reproduced</span>
@@ -8161,7 +8163,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [97]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for reading the two CSV files and joining them into one table</span>
@@ -8339,7 +8341,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [98]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Address of the robusta file of the original CQI scrape (repository jldbc/coffee-quality-database, MIT licence)</span>
@@ -8427,7 +8429,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [99]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Region written in the lots labelled United States, and the real country of this region</span>
@@ -8482,7 +8484,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [100]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for removing the altitudes that are too high to be true</span>
@@ -8575,7 +8577,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [101]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for counting the values that a preprocessing step turned into NaN</span>
@@ -8654,7 +8656,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [102]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for computing the share of missing values of a column for each grading year</span>
@@ -8695,7 +8697,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [103]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for drawing a funnel chart of the lots kept after each step that removes lots</span>
@@ -8865,7 +8867,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [104]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Minimum number of lots of a group. Below it, a mean or a share depends too much on one or two lots</span>
@@ -8929,7 +8931,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [105]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Color of the grid lines of the charts</span>
@@ -9206,7 +9208,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [106]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Limits of the three altitude bands, in meters (the last band has no upper limit)</span>
@@ -9283,7 +9285,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [107]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for reading the only item of a set of one item</span>
@@ -9473,7 +9475,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [108]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [14]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for drawing every rule by its support and its confidence</span>
@@ -9732,7 +9734,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [109]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Years used to fit the forecast models (2018 has only 6 lots, so it is left out of the fit)</span>
@@ -9800,7 +9802,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [110]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [16]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for keeping the years used to fit a model</span>
@@ -9912,7 +9914,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [111]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Color and type of line of each forecast method (slots 2 to 5 of the categorical palette).</span>
@@ -10046,11 +10048,12 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="3.7-Query-4.-Spatial-(clustering-of-the-origins)-">3.7 Query 4. Spatial (clustering of the origins) <a id="sec-3-7"></a><a class="anchor-link" href="#3.7-Query-4.-Spatial-(clustering-of-the-origins)-">¶</a></h3><p>Question. Do the coffee origins form groups that are close on the map and have a similar quality profile?</p>
-<p>Each origin becomes one point, described by its position on the map and its quality profile. Then the origins are put into groups (clusters), and a world map shows the groups.</p>
-<h4 id="Clustering-method-">Clustering method <a id="sec-3-7-clustering-method"></a><a class="anchor-link" href="#Clustering-method-">¶</a></h4><p>The question has two parts, close on the map and similar in quality.</p>
+<p>Each origin becomes one point, described by its position on the map and its quality profile. Then the origins are put into groups (clusters) in two steps, and a world map shows the groups of each step.</p>
+<h4 id="Clustering-method-">Clustering method <a id="sec-3-7-clustering-method"></a><a class="anchor-link" href="#Clustering-method-">¶</a></h4><p>The question has two parts, close on the map and similar in quality. We answer it in two steps, with two clustering methods.</p>
 <ul>
-<li>KMeans is not explained in the course, but it is named in its map of data mining methods, next to DBSCAN and hierarchical clustering. We use it because it can use the position and the quality together, which is the whole question.</li>
-<li>DBSCAN is the spatial clustering method of the course. It groups the points that have many close neighbors and finds the number of groups by itself. On the position only it would ignore the quality, half of the question. With the position and the quality together, its distance limit (eps) would mix degrees, points and meters, and it would have no clear meaning.</li>
+<li>Step 1, DBSCAN on the position only. DBSCAN is the spatial clustering method of the course. It groups the points that have close neighbors, finds the number of groups by itself, and leaves the points with no close neighbor alone (noise). It answers the first part of the question: which origins are close on the map?</li>
+<li>Step 2, KMeans on the position and the quality. KMeans is not explained in the course, but it is named in its map of data mining methods, next to DBSCAN and hierarchical clustering. It can use the position and the quality together, which is the whole question. DBSCAN is not used for this step, because with the position and the quality together its distance limit (eps) would mix degrees, points and meters, and it would have no clear meaning.</li>
+<li>Comparing the two steps shows what the quality adds to the map. Two origins in the same DBSCAN group but in different KMeans clusters are close on the map, but their quality is different.</li>
 </ul>
 <p>Decisions taken for this query.</p>
 <ul>
@@ -10059,7 +10062,14 @@ a.anchor-link {
 <li>We use the cleaned data. Without the fix of the wrong countries (see the preprocessing), the lots from Antioquia would be placed in the United States instead of Colombia.</li>
 <li>At least 5 lots per origin for the clustering. The profile of an origin with 1 or 2 lots only describes these lots. Query 1 used 10 lots, but a clustering needs enough points, and 5 keeps more origins. The origins with fewer lots stay on the map in light gray, with the reason in the hover.</li>
 </ul>
-<h4 id="Features-of-the-clustering-">Features of the clustering <a id="sec-3-7-features-of-the-clustering"></a><a class="anchor-link" href="#Features-of-the-clustering-">¶</a></h4><table>
+<h4 id="Step-1.-DBSCAN-on-the-position-">Step 1. DBSCAN on the position <a id="sec-3-7-step-1-dbscan-on-the-position"></a><a class="anchor-link" href="#Step-1.-DBSCAN-on-the-position-">¶</a></h4><ul>
+<li>Distance. <code>dbscan_origins</code> uses the haversine distance, the distance along the surface of the Earth between two points given by their latitude and longitude. So eps is a real distance in kilometers, and Hawaii and Taiwan are not wrongly far apart as on a flat map. scikit-learn needs the angles in radians and gives an angle, so eps in km is divided by the radius of the Earth (6371 km).</li>
+<li><code>min_samples = 2</code>. An origin starts a group when at least one other origin is closer than eps (the origin itself counts as one). With only 23 points, a larger value would leave most origins alone.</li>
+<li>eps = 2000 km. The usual way to choose eps is to look at the distance of each point to its nearest neighbor (<code>nearest_origin_km</code>). 21 of the 23 origins have another origin closer than 1750 km, then the distance jumps to 2574 km (Brazil) and 5470 km (Hawaii). With <code>min_samples = 2</code>, any eps between 1750 and 2574 km gives the same groups, so we take a round value in this range. <code>compare_dbscan_eps</code> tests eps from 500 to 3000 km to show how the groups change.</li>
+<li>Same origins as KMeans (at least 5 lots), so the two steps can be compared.</li>
+<li>The groups are numbered in the order of the profile (best mean score first), so "Group 1" is the group of the origin with the best mean score.</li>
+</ul>
+<h4 id="Step-2.-Features-of-the-KMeans-clustering-">Step 2. Features of the KMeans clustering <a id="sec-3-7-features-of-the-clustering"></a><a class="anchor-link" href="#Step-2.-Features-of-the-KMeans-clustering-">¶</a></h4><table>
 <thead>
 <tr>
 <th>Feature</th>
@@ -10088,9 +10098,9 @@ a.anchor-link {
 <ul>
 <li>All features are scaled to a mean of 0 and a standard deviation of 1 (<code>StandardScaler</code>). Without scaling, the altitude (hundreds of meters) would count much more than the score (a few points).</li>
 <li>The position counts for 2 features out of 5, the quality and the altitude for 3.</li>
-<li>The latitude and the longitude are used as plain numbers, as if the Earth were flat. For countries far from the poles this is acceptable, but one case is wrong. Hawaii (longitude -156) and Taiwan (longitude 121) look very far apart, while they are on the two sides of the Pacific Ocean.</li>
+<li>The latitude and the longitude are used as plain numbers, as if the Earth were flat. For countries far from the poles this is acceptable, but one case is wrong. Hawaii (longitude -156) and Taiwan (longitude 121) look very far apart, while they are on the two sides of the Pacific Ocean. DBSCAN (step 1) uses the real distance, so it does not have this problem.</li>
 </ul>
-<h4 id="Method-">Method <a id="sec-3-7-method"></a><a class="anchor-link" href="#Method-">¶</a></h4><ul>
+<h4 id="Step-2.-KMeans-method-">Step 2. KMeans method <a id="sec-3-7-method"></a><a class="anchor-link" href="#Step-2.-KMeans-method-">¶</a></h4><ul>
 <li><code>choose_k</code> runs KMeans for 2 to 7 clusters and computes the inertia for each number, and how much it drops from one number to the next. We choose k with the elbow method.</li>
 <li><code>cluster_origins</code> runs <code>KMeans(n_clusters=4, n_init=100, random_state=0)</code>. KMeans starts from random centers, so we run it 100 times and keep the run with the lowest inertia. 10 runs is a common choice, but KMeans can stop on different clusters from one start to another, and more runs make it more likely to find the run with the lowest inertia. <code>random_state=0</code> makes the result the same at each run of the notebook.</li>
 <li>The clusters are numbered by mean score, so "Cluster 1" is always the cluster with the best mean score.</li>
@@ -10105,6 +10115,36 @@ a.anchor-link {
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Distance to the nearest origin (<code>nearest_origin_km</code>)</td>
+<td>How isolated each origin is on the map</td>
+<td>Haversine distance in km between the origin and the closest other clustered origin (<code>nearest_origin</code>)</td>
+<td>A small distance means the origin has close neighbors. The jump at the end of the sorted list shows the origins that are far from all the others, and gives the range of eps</td>
+</tr>
+<tr>
+<td>DBSCAN group (<code>dbscan</code>)</td>
+<td>The group of nearby origins of the origin</td>
+<td>DBSCAN joins two origins when they are closer than eps (2000 km), and joins groups that share an origin</td>
+<td>Origins of the same group are close on the map, whatever their quality</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>An origin with no other origin closer than eps</td>
+<td>DBSCAN gives it the label -1</td>
+<td>The origin is alone on the map. The noise row of the summary table is not a group, its means mix far apart origins</td>
+</tr>
+<tr>
+<td>eps comparison (<code>compare_dbscan_eps</code>)</td>
+<td>How the DBSCAN groups change with eps</td>
+<td>For each eps, <code>groups</code> is the number of groups, <code>noise_origins</code> and <code>noise_list</code> the origins left alone, <code>group_list</code> the members of each group</td>
+<td>When eps grows, the groups grow and the noise shrinks. A range of eps with the same groups means the result does not hang on a precise value</td>
+</tr>
+<tr>
+<td>DBSCAN against KMeans (<code>compare_dbscan_kmeans</code>)</td>
+<td>What the quality adds to the position</td>
+<td>Cross table of the DBSCAN group and the KMeans cluster of each origin, with the list of the origins in each cell</td>
+<td>A DBSCAN group split over several KMeans clusters holds neighbors with a different quality</td>
+</tr>
 <tr>
 <td>Origin profile (<code>origin_profile</code>)</td>
 <td>The identity card of each origin</td>
@@ -10131,13 +10171,14 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Cluster profile (<code>cluster_summary</code>)</td>
-<td>The typical origin of each cluster</td>
+<td>The typical origin of each cluster (or of each DBSCAN group)</td>
 <td>Mean of each feature over the origins of the cluster (each origin counts the same), number of origins and of lots, list of the origins</td>
 <td>Gives a short name to each cluster, for example "high and very good"</td>
 </tr>
 </tbody>
 </table>
 <h4 id="Charts-">Charts <a id="sec-3-7-charts"></a><a class="anchor-link" href="#Charts-">¶</a></h4><ul>
+<li>Map of the DBSCAN groups (<code>plot_origin_map</code> on the <code>dbscan</code> column). Same map as the KMeans map below, one color and one shape per group, and a gray cross for the noise origins.</li>
 <li>Choice of k (<code>plot_choose_k</code>). The inertia for each number of clusters, with its drop from k - 1 written above each dot. The dashed line is the chosen k.</li>
 <li>Map of the clusters (<code>plot_origin_map</code>). One dot per origin, at the center of its country. The area of the dot grows with the number of lots. Each cluster has its own color and its own shape, so the map can be read without colors. This follows the rules of the course for mappable data. The cluster is a nominal value, so it is shown by color and shape, and the number of lots is a count, so it is shown by a symbol that grows with the value. The hover gives the profile of the origin.</li>
 </ul>
@@ -10149,7 +10190,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [112]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Latitude and longitude of the center of each origin, in degrees (north and east are positive).</span>
@@ -10235,12 +10276,116 @@ a.anchor-link {
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=556ac393">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Radius of the Earth in kilometers, used to turn a distance in km into an angle in radians and back</span>
+<span class="n">EARTH_RADIUS_KM</span> <span class="o">=</span> <span class="mi">6371</span>
+<span class="c1"># Largest distance between two neighbor origins for DBSCAN, in km (chosen with the table of nearest_origin_km)</span>
+<span class="n">DBSCAN_EPS_KM</span> <span class="o">=</span> <span class="mi">2000</span>
+<span class="c1"># Distances tested by compare_dbscan_eps, in km</span>
+<span class="n">DBSCAN_EPS_VALUES</span> <span class="o">=</span> <span class="p">[</span><span class="mi">500</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">1500</span><span class="p">,</span> <span class="mi">2000</span><span class="p">,</span> <span class="mi">2500</span><span class="p">,</span> <span class="mi">3000</span><span class="p">]</span>
+<span class="c1"># Number of origins (the origin itself included) closer than eps that an origin needs to start a group</span>
+<span class="n">DBSCAN_MIN_SAMPLES</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="c1"># Name given to the origins that DBSCAN leaves alone (no other origin closer than eps)</span>
+<span class="n">NOISE_LABEL</span> <span class="o">=</span> <span class="s2">"Noise (no close neighbor)"</span>
+<span class="c1"># Title of the map of the DBSCAN groups</span>
+<span class="n">DBSCAN_MAP_TITLE</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Groups of nearby coffee origins (DBSCAN on the position only, eps = </span><span class="si">{</span><span class="n">DBSCAN_EPS_KM</span><span class="si">}</span><span class="s2"> km)"</span>
+
+
+<span class="c1"># Function for computing the distance in km between every pair of clustered origins, along the surface of the Earth</span>
+<span class="c1"># Input: the table of origin_profile</span>
+<span class="c1"># Output: a square dataframe of distances in km, one row and one column per clustered origin</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">origin_distances_km</span><span class="p">(</span><span class="n">profile</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[</span><span class="n">profile</span><span class="p">[</span><span class="s2">"clustered"</span><span class="p">]]</span>
+    <span class="c1"># The haversine distance of scikit-learn needs the latitude and the longitude in radians and gives an angle,</span>
+    <span class="c1"># so the angle is multiplied by the radius of the Earth to get kilometers</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">rows</span><span class="p">[[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">]])</span>
+    <span class="n">distances</span> <span class="o">=</span> <span class="n">haversine_distances</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">*</span> <span class="n">EARTH_RADIUS_KM</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">distances</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+
+
+<span class="c1"># Function for finding the nearest other origin of each clustered origin (used to choose eps)</span>
+<span class="c1"># Input: the table of origin_profile</span>
+<span class="c1"># Output: a table with one row per clustered origin (its nearest origin and the distance in km), closest first</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">nearest_origin_km</span><span class="p">(</span><span class="n">profile</span><span class="p">):</span>
+    <span class="n">distances</span> <span class="o">=</span> <span class="n">origin_distances_km</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>
+    <span class="c1"># The distance of an origin to itself is 0, so it is hidden before looking for the minimum</span>
+    <span class="n">others</span> <span class="o">=</span> <span class="n">distances</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">distances</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">))</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"nearest_origin"</span><span class="p">:</span> <span class="n">others</span><span class="o">.</span><span class="n">idxmin</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"nearest_km"</span><span class="p">:</span> <span class="n">others</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)})</span>
+    <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"nearest_km"</span><span class="p">)</span>
+
+
+<span class="c1"># Function for grouping the clustered origins by their position only, with DBSCAN and the haversine distance</span>
+<span class="c1"># Input: the table of origin_profile, the largest distance between two neighbors in km and the name of the new column</span>
+<span class="c1"># Output: a copy of the profile with a group column ("Group 1", ... or NOISE_LABEL, empty for the origins not clustered).</span>
+<span class="c1">#         The profile is sorted by mean score, so "Group 1" is the group of the origin with the best mean score</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">dbscan_origins</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">eps_km</span><span class="o">=</span><span class="n">DBSCAN_EPS_KM</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">"dbscan"</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[</span><span class="n">profile</span><span class="p">[</span><span class="s2">"clustered"</span><span class="p">]]</span>
+    <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">rows</span><span class="p">[[</span><span class="s2">"latitude"</span><span class="p">,</span> <span class="s2">"longitude"</span><span class="p">]])</span>
+    <span class="c1"># eps is an angle for the haversine distance, so the distance in km is divided by the radius of the Earth</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">DBSCAN</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="n">eps_km</span> <span class="o">/</span> <span class="n">EARTH_RADIUS_KM</span><span class="p">,</span> <span class="n">min_samples</span><span class="o">=</span><span class="n">DBSCAN_MIN_SAMPLES</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"haversine"</span><span class="p">)</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">positions</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">rows</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="c1"># DBSCAN gives the label -1 to the origins with no close neighbor (noise)</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Group "</span> <span class="o">+</span> <span class="p">(</span><span class="n">labels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">))</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">labels</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">NOISE_LABEL</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="c1"># The origins that are not clustered (fewer than 5 lots) get an empty value</span>
+    <span class="n">result</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">=</span> <span class="n">names</span>
+    <span class="k">return</span> <span class="n">result</span>
+
+
+<span class="c1"># Function for comparing the DBSCAN groups for several values of eps</span>
+<span class="c1"># Input: the table of origin_profile and the distances to test in km</span>
+<span class="c1"># Output: a table with one row per distance (number of groups, number and list of the noise origins, members of</span>
+<span class="c1">#         each group)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">compare_dbscan_eps</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">eps_values</span><span class="o">=</span><span class="n">DBSCAN_EPS_VALUES</span><span class="p">):</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">eps_km</span> <span class="ow">in</span> <span class="n">eps_values</span><span class="p">:</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="n">dbscan_origins</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">eps_km</span><span class="p">)[</span><span class="s2">"dbscan"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+        <span class="n">noise</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">groups</span> <span class="o">==</span> <span class="n">NOISE_LABEL</span><span class="p">]</span><span class="o">.</span><span class="n">index</span>
+        <span class="c1"># One text per group, such as "Group 1 (Ethiopia, Kenya)", to see how the groups change with eps</span>
+        <span class="n">group_texts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">groups</span><span class="p">[</span><span class="n">groups</span> <span class="o">!=</span> <span class="n">NOISE_LABEL</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">()):</span>
+            <span class="n">members</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">groups</span> <span class="o">==</span> <span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">index</span>
+            <span class="n">group_texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">" ("</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">+</span> <span class="s2">")"</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+            <span class="s2">"eps_km"</span><span class="p">:</span> <span class="n">eps_km</span><span class="p">,</span>
+            <span class="s2">"groups"</span><span class="p">:</span> <span class="n">groups</span><span class="p">[</span><span class="n">groups</span> <span class="o">!=</span> <span class="n">NOISE_LABEL</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">(),</span>
+            <span class="s2">"noise_origins"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">noise</span><span class="p">),</span>
+            <span class="s2">"noise_list"</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">noise</span><span class="p">),</span>
+            <span class="s2">"group_list"</span><span class="p">:</span> <span class="s2">" | "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">group_texts</span><span class="p">),</span>
+        <span class="p">})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"eps_km"</span><span class="p">)</span>
+
+
+<span class="c1"># Function for crossing the DBSCAN groups (position only) with the KMeans clusters (position and quality)</span>
+<span class="c1"># Input: the profile with the DBSCAN column and the profile with the KMeans column</span>
+<span class="c1"># Output: a table with one row per DBSCAN group and one column per KMeans cluster, with the list of the origins</span>
+<span class="c1">#         that are in both (empty when no origin is in both)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">compare_dbscan_kmeans</span><span class="p">(</span><span class="n">dbscan_profile</span><span class="p">,</span> <span class="n">kmeans_profile</span><span class="p">,</span> <span class="n">dbscan_column</span><span class="o">=</span><span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">kmeans_column</span><span class="o">=</span><span class="s2">"cluster"</span><span class="p">):</span>
+    <span class="n">both</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+        <span class="s2">"dbscan"</span><span class="p">:</span> <span class="n">dbscan_profile</span><span class="p">[</span><span class="n">dbscan_column</span><span class="p">],</span>
+        <span class="s2">"kmeans"</span><span class="p">:</span> <span class="n">kmeans_profile</span><span class="p">[</span><span class="n">kmeans_column</span><span class="p">],</span>
+    <span class="p">})</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">both</span><span class="p">[</span><span class="s2">"origin"</span><span class="p">]</span> <span class="o">=</span> <span class="n">both</span><span class="o">.</span><span class="n">index</span>
+    <span class="c1"># One list of origins per pair (DBSCAN group, KMeans cluster), the names joined with commas</span>
+    <span class="k">return</span> <span class="n">both</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"kmeans"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"origin"</span><span class="p">,</span> <span class="n">aggfunc</span><span class="o">=</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c5c90c04">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [113]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Features of the clustering (2 for the position, 2 for the quality and 1 for the production)</span>
@@ -10387,7 +10532,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [114]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Color and marker shape of each group on the maps (slots 1 to 3 of the categorical palette, then dark gray).</span>
@@ -10400,6 +10545,8 @@ a.anchor-link {
 <span class="p">]</span>
 <span class="c1"># Style of the origins that are not clustered (fewer than 5 lots)</span>
 <span class="n">NOT_CLUSTERED_STYLE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#c8c8c8"</span><span class="p">,</span> <span class="s2">"symbol"</span><span class="p">:</span> <span class="s2">"circle"</span><span class="p">}</span>
+<span class="c1"># Style of the origins that DBSCAN leaves alone (noise), a cross so it is not read as a group</span>
+<span class="n">NOISE_STYLE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#999999"</span><span class="p">,</span> <span class="s2">"symbol"</span><span class="p">:</span> <span class="s2">"x"</span><span class="p">}</span>
 <span class="c1"># Area of the largest dot of the map, in square pixels</span>
 <span class="n">MAX_DOT_AREA</span> <span class="o">=</span> <span class="mi">35</span><span class="o">**</span><span class="mi">2</span>
 
@@ -10458,9 +10605,14 @@ a.anchor-link {
     <span class="n">fig</span> <span class="o">=</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">()</span>
     <span class="c1"># sizeref makes the origin with the most lots have a dot of MAX_DOT_AREA square pixels</span>
     <span class="n">size_scale</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[</span><span class="s2">"lots"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="n">MAX_DOT_AREA</span>
-    <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">profile</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">())):</span>
+    <span class="n">style_number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">profile</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span><span class="o">.</span><span class="n">unique</span><span class="p">()):</span>
         <span class="n">rows</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[</span><span class="n">profile</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">==</span> <span class="n">group</span><span class="p">]</span>
-        <span class="n">style</span> <span class="o">=</span> <span class="n">GROUP_STYLES</span><span class="p">[</span><span class="n">number</span><span class="p">]</span>  <span class="c1"># at most 4 groups, a 5th group would raise an error</span>
+        <span class="k">if</span> <span class="n">group</span> <span class="o">==</span> <span class="n">NOISE_LABEL</span><span class="p">:</span>
+            <span class="n">style</span> <span class="o">=</span> <span class="n">NOISE_STYLE</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">style</span> <span class="o">=</span> <span class="n">GROUP_STYLES</span><span class="p">[</span><span class="n">style_number</span><span class="p">]</span>  <span class="c1"># at most 4 groups, a 5th group would raise an error</span>
+            <span class="n">style_number</span> <span class="o">+=</span> <span class="mi">1</span>
         <span class="n">add_map_group</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="si">}</span><span class="s2"> origins)"</span><span class="p">,</span> <span class="n">style</span><span class="p">,</span> <span class="n">size_scale</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"&lt;br&gt;</span><span class="si">{</span><span class="n">group</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">small</span> <span class="o">=</span> <span class="n">profile</span><span class="p">[</span><span class="n">profile</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()]</span>
     <span class="n">note</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"&lt;br&gt;Not clustered, fewer than </span><span class="si">{</span><span class="n">min_lots</span><span class="si">}</span><span class="s2"> lots"</span>
@@ -10505,6 +10657,53 @@ a.anchor-link {
 <ul>
 <li>23 of the 35 origins have at least 5 lots. They hold 1286 of the 1307 lots. The 12 other origins (21 lots, for example Panama with 4 lots or Papua New Guinea with 1) are the light gray dots of the map.</li>
 <li>The mean altitude of some origins rests on very few lots. Hawaii has 73 lots but only 2 with an altitude (518 m), and Peru 2 of 10. Their altitude must be read with care.</li>
+</ul>
+<p>Step 1. DBSCAN groups (position only, eps = 2000 km)</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Origins</th>
+<th>Mean score</th>
+<th>Exemplary</th>
+<th>Commercial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, East Africa</td>
+<td>Ethiopia, Kenya, Uganda, Tanzania, Malawi</td>
+<td>83.58</td>
+<td>23.64 %</td>
+<td>0.80 %</td>
+</tr>
+<tr>
+<td>2, Central and South America</td>
+<td>Colombia, El Salvador, Costa Rica, Peru, Guatemala, Mexico, Honduras, Nicaragua, Haiti</td>
+<td>81.44</td>
+<td>7.00 %</td>
+<td>20.77 %</td>
+</tr>
+<tr>
+<td>3, Asia</td>
+<td>China, Indonesia, Thailand, Vietnam, Taiwan, Philippines, Myanmar</td>
+<td>81.99</td>
+<td>3.97 %</td>
+<td>8.67 %</td>
+</tr>
+<tr>
+<td>Noise</td>
+<td>Brazil (2574 km from Peru), Hawaii (5470 km from Mexico)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>DBSCAN finds the three coffee continents by itself. They are the groups that a reader expects from the map, so the haversine distance and eps work as planned.</li>
+<li>With a smaller eps the groups break up. At 1000 km Ethiopia, Colombia and Mexico are noise, and at 500 km only Central America is a group. At 3000 km Brazil joins the American group, and only Hawaii stays alone.</li>
+<li>The quality is very different between the groups. East Africa has the best mean score and 23.64 % of Exemplary lots, and the American group has the most Commercial lots (20.77 %). So the position alone already separates the quality levels, at the scale of the continents.</li>
 </ul>
 <p>Choice of k</p>
 <ul>
@@ -10570,6 +10769,14 @@ a.anchor-link {
 <li>Cluster 2 is not one region. It mixes Central and South America, Indonesia, Tanzania and Malawi. These origins have a similar quality (mostly Specialty, few Exemplary and few Commercial lots) and are close to the equator. This is the expected Latin American Specialty group, plus some origins of other continents with the same profile.</li>
 <li>The quality matters as much as the map. Tanzania and Malawi are in East Africa, next to Kenya, but they are in Cluster 2, because they have few Exemplary lots (2.5 % and 0 %). Hawaii is in Cluster 4 because of its low altitude and its 21.9 % of Commercial lots, and because, with the flat map, its nearest origins are in Mexico and Central America.</li>
 </ul>
+<p>Step 1 against step 2 (DBSCAN groups against KMeans clusters)</p>
+<ul>
+<li>East Africa splits in two. Ethiopia, Kenya and Uganda are KMeans Cluster 1, while Tanzania and Malawi, their neighbors on the map, are in Cluster 2. The East African group of DBSCAN has 23.64 % of Exemplary lots, but Tanzania has 2.5 % and Malawi 0 %. So the high quality of East Africa comes from Ethiopia, Kenya and Uganda, not from the whole region.</li>
+<li>The American group splits along the quality. Colombia, El Salvador, Costa Rica, Peru and Guatemala are in Cluster 2, and Mexico, Honduras, Nicaragua and Haiti, with many Commercial lots, are in Cluster 4.</li>
+<li>The Asian group stays almost whole (Cluster 3), only Indonesia joins Cluster 2.</li>
+<li>Brazil and Hawaii are noise for DBSCAN, they are far from every other origin. KMeans still puts them in a cluster, Brazil in Cluster 2 and Hawaii in Cluster 4.</li>
+<li>So the map gives the continents, and inside each continent the quality makes the difference.</li>
+</ul>
 <p>Limits</p>
 <ul>
 <li>One point per country. Brazil, China or Mexico become one point, while their coffee regions can be far from the center of the country.</li>
@@ -10628,7 +10835,7 @@ a.anchor-link {
 <li>Grouping (query 1). A choice between countries and processing methods redraws the class mix and the mean scores.</li>
 <li>Patterns (query 2). A choice of class and a minimum lift filter the rules. The chart of the top rules, the chart of every rule and the table change together. A click on a column title sorts the table. The conditions can be filtered, and a button downloads the rows as a CSV file.</li>
 <li>Temporal (query 3). The yearly mean with the forecasts and the class mix per year.</li>
-<li>Spatial (query 4). The map of the KMeans clusters and the summary table of the clusters. A click on an origin shows its profile under the map.</li>
+<li>Spatial (query 4). The map of the DBSCAN groups (step 1, position only), then the map of the KMeans clusters (step 2, position and quality), and the summary table of each. A click on an origin, on either map, shows its profile under the maps, with its DBSCAN group and its KMeans cluster.</li>
 </ul>
 <p>Choices</p>
 <ul>
@@ -10646,7 +10853,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [115]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Start the Dash server at the end of the main block, unless the environment variable RUN_DASHBOARD is 0.</span>
@@ -10742,7 +10949,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [116]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for keeping only the real groups of a quality profile (no "Other" or "Unknown" group)</span>
@@ -10814,20 +11021,27 @@ a.anchor-link {
 
 
 <span class="c1"># Function for writing the reading text of the Spatial tab, with the numbers of query 4</span>
-<span class="c1"># Input: the clustered profile of the origins</span>
+<span class="c1"># Input: the profile of the origins with the KMeans column (cluster) and the DBSCAN column (dbscan)</span>
 <span class="c1"># Output: a list of sentences</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">spatial_text</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">):</span>
     <span class="n">summary</span> <span class="o">=</span> <span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">)</span>
     <span class="n">best</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="s2">"Cluster 1"</span><span class="p">]</span>  <span class="c1"># cluster 1 has the best mean score</span>
     <span class="n">most_commercial</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"pct_commercial"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">origin_clusters</span><span class="p">[</span><span class="s2">"dbscan"</span><span class="p">]</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="n">noise</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span><span class="n">groups</span> <span class="o">==</span> <span class="n">NOISE_LABEL</span><span class="p">]</span><span class="o">.</span><span class="n">index</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="s2">"Each dot is one origin, at the center of its country. Its size is the number of lots. "</span>
         <span class="sa">f</span><span class="s2">"Origins with fewer than </span><span class="si">{</span><span class="n">MIN_LOTS_CLUSTER</span><span class="si">}</span><span class="s2"> lots are light gray and are not clustered."</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"Step 1, DBSCAN on the position only (eps = </span><span class="si">{</span><span class="n">DBSCAN_EPS_KM</span><span class="si">}</span><span class="s2"> km) finds "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">groups</span><span class="p">[</span><span class="n">groups</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">NOISE_LABEL</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="si">}</span><span class="s2"> groups of nearby origins. "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">' and '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">noise</span><span class="p">)</span><span class="si">}</span><span class="s2"> have no other origin closer than </span><span class="si">{</span><span class="n">DBSCAN_EPS_KM</span><span class="si">}</span><span class="s2"> km, so they stay alone (gray crosses)."</span><span class="p">,</span>
+        <span class="s2">"Step 2, KMeans on the position, the quality and the altitude. "</span>
+        <span class="s2">"Neighbors on the first map that fall in different clusters on the second map have a different quality."</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"Cluster 1 (</span><span class="si">{</span><span class="n">best</span><span class="p">[</span><span class="s1">'origin_list'</span><span class="p">]</span><span class="si">}</span><span class="s2">) has the best mean score (</span><span class="si">{</span><span class="n">best</span><span class="p">[</span><span class="s1">'mean_score'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) "</span>
         <span class="sa">f</span><span class="s2">"and </span><span class="si">{</span><span class="n">best</span><span class="p">[</span><span class="s1">'pct_exemplary'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> % of Exemplary lots."</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">most_commercial</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">most_commercial</span><span class="p">,</span><span class="w"> </span><span class="s1">'origin_list'</span><span class="p">]</span><span class="si">}</span><span class="s2">) has the most Commercial lots "</span>
         <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">summary</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">most_commercial</span><span class="p">,</span><span class="w"> </span><span class="s1">'pct_commercial'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> %)."</span><span class="p">,</span>
-        <span class="s2">"Click an origin to see its profile under the map."</span><span class="p">,</span>
+        <span class="s2">"Click an origin on one of the maps to see its profile under the maps."</span><span class="p">,</span>
     <span class="p">]</span>
 </pre></div>
 </div>
@@ -10839,7 +11053,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [117]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Name and axis title of the two groupings of the Grouping tab (the keys are also the names of their tables)</span>
@@ -10873,6 +11087,12 @@ a.anchor-link {
     <span class="s2">"pct_commercial"</span><span class="p">:</span> <span class="s2">"Commercial %"</span><span class="p">,</span>
     <span class="s2">"mean_altitude"</span><span class="p">:</span> <span class="s2">"Altitude (m)"</span><span class="p">,</span>
     <span class="s2">"origin_list"</span><span class="p">:</span> <span class="s2">"Origins of the cluster"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="c1"># Titles of the columns of the summary table of the DBSCAN groups (same columns, the first column is the group)</span>
+<span class="n">DBSCAN_SUMMARY_TITLES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"dbscan"</span><span class="p">:</span> <span class="s2">"DBSCAN group"</span><span class="p">,</span>
+    <span class="o">**</span><span class="p">{</span><span class="n">column</span><span class="p">:</span> <span class="n">title</span> <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="n">SUMMARY_TITLES</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cluster"</span><span class="p">,</span> <span class="s2">"origin_list"</span><span class="p">)},</span>
+    <span class="s2">"origin_list"</span><span class="p">:</span> <span class="s2">"Origins of the group"</span><span class="p">,</span>
 <span class="p">}</span>
 <span class="c1"># Columns with long texts, which get a wider column in the tables and a filter (the menu of the column title)</span>
 <span class="n">WIDE_COLUMNS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"conditions"</span><span class="p">,</span> <span class="s2">"origin_list"</span><span class="p">]</span>
@@ -10915,11 +11135,11 @@ a.anchor-link {
     <span class="k">return</span> <span class="n">shown</span>
 
 
-<span class="c1"># Function for writing the summary of the clusters of origins for the table of the Spatial tab</span>
-<span class="c1"># Input: the clustered profile</span>
-<span class="c1"># Output: the table of cluster_summary with the cluster as first column and the altitude in whole meters</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">summary_for_display</span><span class="p">(</span><span class="n">profile</span><span class="p">):</span>
-    <span class="n">summary</span> <span class="o">=</span> <span class="n">cluster_summary</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="c1"># Function for writing the summary of the clusters (or groups) of origins for a table of the Spatial tab</span>
+<span class="c1"># Input: the clustered profile and the name of the group column ("cluster" for KMeans, "dbscan" for DBSCAN)</span>
+<span class="c1"># Output: the table of cluster_summary with the group as first column and the altitude in whole meters</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">summary_for_display</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">"cluster"</span><span class="p">):</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">cluster_summary</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">column</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
     <span class="n">summary</span><span class="p">[</span><span class="s2">"mean_altitude"</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s2">"mean_altitude"</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">summary</span>
 
@@ -10991,7 +11211,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [118]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for building the Grouping tab (query 1)</span>
@@ -11061,19 +11281,26 @@ a.anchor-link {
 
 
 <span class="c1"># Function for building the Spatial tab (query 4)</span>
-<span class="c1"># Input: the reading text and the clustered profile of the origins</span>
-<span class="c1"># Output: a dcc.Tab with the map, the profile of the clicked origin and the summary table</span>
+<span class="c1"># Input: the reading text and the profile of the origins with the KMeans and the DBSCAN columns</span>
+<span class="c1"># Output: a dcc.Tab with the two maps (DBSCAN, then KMeans), the profile of the clicked origin and the two summary</span>
+<span class="c1">#         tables</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">spatial_tab</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">origins</span><span class="p">):</span>
     <span class="n">summary</span> <span class="o">=</span> <span class="n">summary_for_display</span><span class="p">(</span><span class="n">origins</span><span class="p">)</span>
+    <span class="n">dbscan_summary</span> <span class="o">=</span> <span class="n">summary_for_display</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">)</span>
     <span class="n">origin_card</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">(</span>
-        <span class="s2">"Click an origin on the map to see its profile here."</span><span class="p">,</span>
+        <span class="s2">"Click an origin on one of the maps to see its profile here."</span><span class="p">,</span>
         <span class="nb">id</span><span class="o">=</span><span class="s2">"origin-card"</span><span class="p">,</span>
         <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"border"</span><span class="p">:</span> <span class="s2">"1px solid #e0e0e0"</span><span class="p">,</span> <span class="s2">"borderRadius"</span><span class="p">:</span> <span class="s2">"6px"</span><span class="p">,</span> <span class="s2">"padding"</span><span class="p">:</span> <span class="s2">"12px 16px"</span><span class="p">,</span> <span class="s2">"margin"</span><span class="p">:</span> <span class="s2">"16px 0"</span><span class="p">},</span>
     <span class="p">)</span>
     <span class="n">children</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="c1"># Step 1, DBSCAN on the position only</span>
+        <span class="n">dcc</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"dbscan-map"</span><span class="p">,</span> <span class="n">figure</span><span class="o">=</span><span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">DBSCAN_MAP_TITLE</span><span class="p">)),</span>
+        <span class="c1"># Step 2, KMeans on the position, the quality and the altitude</span>
         <span class="n">dcc</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"origin-map"</span><span class="p">,</span> <span class="n">figure</span><span class="o">=</span><span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="n">MAP_TITLE</span><span class="p">)),</span>
         <span class="n">origin_card</span><span class="p">,</span>
-        <span class="n">html</span><span class="o">.</span><span class="n">H4</span><span class="p">(</span><span class="s2">"Summary of each cluster (mean of its origins)"</span><span class="p">),</span>
+        <span class="n">html</span><span class="o">.</span><span class="n">H4</span><span class="p">(</span><span class="s2">"Summary of each DBSCAN group (mean of its origins)"</span><span class="p">),</span>
+        <span class="n">make_grid</span><span class="p">(</span><span class="s2">"dbscan-table"</span><span class="p">,</span> <span class="n">column_definitions</span><span class="p">(</span><span class="n">DBSCAN_SUMMARY_TITLES</span><span class="p">),</span> <span class="n">dbscan_summary</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">)),</span>
+        <span class="n">html</span><span class="o">.</span><span class="n">H4</span><span class="p">(</span><span class="s2">"Summary of each KMeans cluster (mean of its origins)"</span><span class="p">),</span>
         <span class="n">make_grid</span><span class="p">(</span><span class="s2">"cluster-table"</span><span class="p">,</span> <span class="n">column_definitions</span><span class="p">(</span><span class="n">SUMMARY_TITLES</span><span class="p">),</span> <span class="n">summary</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">)),</span>
     <span class="p">]</span>
     <span class="k">return</span> <span class="n">make_tab</span><span class="p">(</span><span class="s2">"Spatial"</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">children</span><span class="p">)</span>
@@ -11118,7 +11345,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [119]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Function for redrawing the charts of the Grouping tab when the grouping changes (callback)</span>
@@ -11159,6 +11386,7 @@ a.anchor-link {
     <span class="p">]</span>
     <span class="k">if</span> <span class="n">pd</span><span class="o">.</span><span class="n">notna</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"mean_altitude"</span><span class="p">]):</span>
         <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean altitude: </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'mean_altitude'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> m (</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'altitude_lots'</span><span class="p">]</span><span class="si">}</span><span class="s2"> lots with an altitude)"</span><span class="p">)</span>
+    <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DBSCAN group: </span><span class="si">{</span><span class="n">group_text</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'dbscan'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"KMeans cluster: </span><span class="si">{</span><span class="n">group_text</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'cluster'</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="n">html</span><span class="o">.</span><span class="n">Li</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">html</span><span class="o">.</span><span class="n">Div</span><span class="p">([</span><span class="n">html</span><span class="o">.</span><span class="n">H4</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"margin"</span><span class="p">:</span> <span class="s2">"0 0 8px 0"</span><span class="p">}),</span> <span class="n">html</span><span class="o">.</span><span class="n">Ul</span><span class="p">(</span><span class="n">items</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="p">{</span><span class="s2">"margin"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">})])</span>
@@ -11171,11 +11399,13 @@ a.anchor-link {
     <span class="k">return</span> <span class="n">n_clicks</span> <span class="o">&gt;</span> <span class="mi">0</span>
 
 
-<span class="c1"># Function for showing the profile of the clicked origin under the map (callback)</span>
-<span class="c1"># Input: the click data of the map and the data of the dcc.Store</span>
+<span class="c1"># Function for showing the profile of the clicked origin under the maps (callback)</span>
+<span class="c1"># Input: the click data of the KMeans map, the click data of the DBSCAN map and the data of the dcc.Store</span>
 <span class="c1"># Output: the profile card of the clicked origin</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">show_clicked_origin</span><span class="p">(</span><span class="n">click</span><span class="p">,</span> <span class="n">stored</span><span class="p">):</span>
-    <span class="c1"># Each dot of the map has the name of its origin in customdata (see add_map_group)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">show_clicked_origin</span><span class="p">(</span><span class="n">kmeans_click</span><span class="p">,</span> <span class="n">dbscan_click</span><span class="p">,</span> <span class="n">stored</span><span class="p">):</span>
+    <span class="c1"># ctx.triggered_id is the id of the map that was clicked last</span>
+    <span class="n">click</span> <span class="o">=</span> <span class="n">dbscan_click</span> <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">triggered_id</span> <span class="o">==</span> <span class="s2">"dbscan-map"</span> <span class="k">else</span> <span class="n">kmeans_click</span>
+    <span class="c1"># Each dot of the maps has the name of its origin in customdata (see add_map_group)</span>
     <span class="n">origin</span> <span class="o">=</span> <span class="n">click</span><span class="p">[</span><span class="s2">"points"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"customdata"</span><span class="p">]</span>
     <span class="n">origins</span> <span class="o">=</span> <span class="n">read_table</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="s2">"origins"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">origin_card</span><span class="p">(</span><span class="n">origin</span><span class="p">,</span> <span class="n">origins</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">origin</span><span class="p">])</span>
@@ -11208,6 +11438,7 @@ a.anchor-link {
     <span class="n">app</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
         <span class="n">Output</span><span class="p">(</span><span class="s2">"origin-card"</span><span class="p">,</span> <span class="s2">"children"</span><span class="p">),</span>
         <span class="n">Input</span><span class="p">(</span><span class="s2">"origin-map"</span><span class="p">,</span> <span class="s2">"clickData"</span><span class="p">),</span>
+        <span class="n">Input</span><span class="p">(</span><span class="s2">"dbscan-map"</span><span class="p">,</span> <span class="s2">"clickData"</span><span class="p">),</span>
         <span class="n">stored</span><span class="p">,</span>
         <span class="n">prevent_initial_call</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="p">)(</span><span class="n">show_clicked_origin</span><span class="p">)</span>
@@ -11252,7 +11483,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [120]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Style of the static HTML copy of the dashboard</span>
@@ -11322,9 +11553,15 @@ a.anchor-link {
     <span class="c1"># Rules of the Patterns tab when it opens (every class, lift of at least 1.2)</span>
     <span class="n">rules</span> <span class="o">=</span> <span class="n">filter_rules</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"rules"</span><span class="p">],</span> <span class="s2">"All classes"</span><span class="p">,</span> <span class="n">STRONG_LIFT</span><span class="p">)</span>
     <span class="n">patterns</span> <span class="o">=</span> <span class="p">[</span><span class="n">plot_top_rules</span><span class="p">(</span><span class="n">rules</span><span class="p">),</span> <span class="n">plot_rules_map</span><span class="p">(</span><span class="n">rules</span><span class="p">)]</span>
-    <span class="c1"># Map and summary table of the clusters of the Spatial tab</span>
-    <span class="n">maps</span> <span class="o">=</span> <span class="p">[</span><span class="n">plot_origin_map</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="n">MAP_TITLE</span><span class="p">)]</span>
-    <span class="n">summaries</span> <span class="o">=</span> <span class="p">[</span><span class="n">summary_for_display</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">SUMMARY_TITLES</span><span class="p">)]</span>
+    <span class="c1"># Maps and summary tables of the Spatial tab (DBSCAN groups, then KMeans clusters)</span>
+    <span class="n">maps</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">DBSCAN_MAP_TITLE</span><span class="p">),</span>
+        <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="n">MAP_TITLE</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="n">summaries</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">summary_for_display</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="s2">"dbscan"</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">DBSCAN_SUMMARY_TITLES</span><span class="p">),</span>
+        <span class="n">summary_for_display</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">])</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">SUMMARY_TITLES</span><span class="p">),</span>
+    <span class="p">]</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Grouping"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">texts</span><span class="p">[</span><span class="s2">"grouping"</span><span class="p">],</span> <span class="s2">"figures"</span><span class="p">:</span> <span class="n">grouping</span><span class="p">,</span> <span class="s2">"tables"</span><span class="p">:</span> <span class="p">[]},</span>
         <span class="p">{</span>
@@ -11382,7 +11619,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [121]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Write the figures of the slides only when the environment variable EXPORT_SLIDE_FIGURES is 1 (it needs kaleido and Chrome)</span>
@@ -11418,13 +11655,14 @@ a.anchor-link {
 
 <span class="c1"># Function for writing all the figures of the slides</span>
 <span class="c1"># Input: the folder, the yearly figure of query 3 that is already drawn, the rules table, the table of choose_k,</span>
-<span class="c1">#        the clustered profile of the origins and the quality profile per country</span>
+<span class="c1">#        the profile of the origins with the KMeans and the DBSCAN columns and the quality profile per country</span>
 <span class="c1"># Output: a list with the path of each file written</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">export_slide_set</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">yearly_figure</span><span class="p">,</span> <span class="n">rules_table</span><span class="p">,</span> <span class="n">k_scores</span><span class="p">,</span> <span class="n">origin_clusters</span><span class="p">,</span> <span class="n">country_profile</span><span class="p">):</span>
     <span class="n">wide_figures</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"yearly_scores"</span><span class="p">:</span> <span class="n">yearly_figure</span><span class="p">,</span>
         <span class="s2">"rules_map"</span><span class="p">:</span> <span class="n">plot_rules_map</span><span class="p">(</span><span class="n">rules_table</span><span class="p">),</span>
         <span class="s2">"choose_k"</span><span class="p">:</span> <span class="n">plot_choose_k</span><span class="p">(</span><span class="n">k_scores</span><span class="p">),</span>
+        <span class="s2">"dbscan_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="s2">"DBSCAN groups"</span><span class="p">),</span>
         <span class="s2">"cluster_map"</span><span class="p">:</span> <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="s2">"KMeans clusters"</span><span class="p">),</span>
     <span class="p">}</span>
     <span class="n">paths</span> <span class="o">=</span> <span class="n">export_slide_figures</span><span class="p">(</span><span class="n">wide_figures</span><span class="p">,</span> <span class="n">folder</span><span class="p">)</span>
@@ -11455,7 +11693,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [122]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
@@ -11517,10 +11755,17 @@ a.anchor-link {
     <span class="n">display</span><span class="p">(</span><span class="n">mean_absolute_error</span><span class="p">(</span><span class="n">score_backtest</span><span class="p">))</span>
     <span class="n">yearly_figure</span> <span class="o">=</span> <span class="n">plot_yearly_scores</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">)</span>
     <span class="n">yearly_figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="c1"># Query 4: spatial clustering of the origins (center of each country, KMeans on position and quality)</span>
+    <span class="c1"># Query 4: spatial clustering of the origins (center of each country)</span>
     <span class="n">centroids</span> <span class="o">=</span> <span class="n">country_centroids</span><span class="p">()</span>
     <span class="n">origins</span> <span class="o">=</span> <span class="n">origin_profile</span><span class="p">(</span><span class="n">clean_data</span><span class="p">,</span> <span class="n">centroids</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">origins</span><span class="p">)</span>
+    <span class="c1"># Step 1: DBSCAN on the position only (haversine distance in km)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">nearest_origin_km</span><span class="p">(</span><span class="n">origins</span><span class="p">))</span>
+    <span class="n">display_full</span><span class="p">(</span><span class="n">compare_dbscan_eps</span><span class="p">(</span><span class="n">origins</span><span class="p">))</span>
+    <span class="n">origin_groups</span> <span class="o">=</span> <span class="n">dbscan_origins</span><span class="p">(</span><span class="n">origins</span><span class="p">)</span>
+    <span class="n">display_full</span><span class="p">(</span><span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_groups</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">))</span>
+    <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_groups</span><span class="p">,</span> <span class="s2">"dbscan"</span><span class="p">,</span> <span class="n">DBSCAN_MAP_TITLE</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="c1"># Step 2: KMeans on the position, the quality and the altitude</span>
     <span class="n">scaled_features</span> <span class="o">=</span> <span class="n">scale_features</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="n">CLUSTER_FEATURES</span><span class="p">)</span>
     <span class="n">k_scores</span> <span class="o">=</span> <span class="n">choose_k</span><span class="p">(</span><span class="n">scaled_features</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">k_scores</span><span class="p">)</span>
@@ -11528,13 +11773,16 @@ a.anchor-link {
     <span class="n">origin_clusters</span> <span class="o">=</span> <span class="n">cluster_origins</span><span class="p">(</span><span class="n">origins</span><span class="p">,</span> <span class="n">N_CLUSTERS</span><span class="p">,</span> <span class="n">CLUSTER_FEATURES</span><span class="p">)</span>
     <span class="n">display_full</span><span class="p">(</span><span class="n">cluster_summary</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">))</span>
     <span class="n">plot_origin_map</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">,</span> <span class="s2">"cluster"</span><span class="p">,</span> <span class="n">MAP_TITLE</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="c1"># What the quality adds to the map: origins of the same DBSCAN group in different KMeans clusters</span>
+    <span class="n">display_full</span><span class="p">(</span><span class="n">compare_dbscan_kmeans</span><span class="p">(</span><span class="n">origin_groups</span><span class="p">,</span> <span class="n">origin_clusters</span><span class="p">))</span>
     <span class="c1"># Step 4: Dashboard</span>
     <span class="c1"># Same tables and figures as the queries above, so the dashboard and the notebook show the same numbers</span>
     <span class="n">dashboard_tables</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"country"</span><span class="p">:</span> <span class="n">country_profile</span><span class="p">,</span>
         <span class="s2">"method"</span><span class="p">:</span> <span class="n">method_profile</span><span class="p">,</span>
         <span class="s2">"rules"</span><span class="p">:</span> <span class="n">rules_table</span><span class="p">,</span>
-        <span class="s2">"origins"</span><span class="p">:</span> <span class="n">origin_clusters</span><span class="p">,</span>
+        <span class="c1"># One table with the KMeans cluster and the DBSCAN group of each origin</span>
+        <span class="s2">"origins"</span><span class="p">:</span> <span class="n">origin_clusters</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">dbscan</span><span class="o">=</span><span class="n">origin_groups</span><span class="p">[</span><span class="s2">"dbscan"</span><span class="p">]),</span>
     <span class="p">}</span>
     <span class="c1"># The two figures of query 3 are already drawn above, so they are reused</span>
     <span class="n">temporal_figures</span> <span class="o">=</span> <span class="p">[</span><span class="n">yearly_figure</span><span class="p">,</span> <span class="n">class_share_figure</span><span class="p">]</span>
@@ -11542,7 +11790,7 @@ a.anchor-link {
         <span class="s2">"grouping"</span><span class="p">:</span> <span class="n">grouping_text</span><span class="p">(</span><span class="n">country_profile</span><span class="p">,</span> <span class="n">method_profile</span><span class="p">),</span>
         <span class="s2">"patterns"</span><span class="p">:</span> <span class="n">patterns_text</span><span class="p">(</span><span class="n">rules_table</span><span class="p">),</span>
         <span class="s2">"temporal"</span><span class="p">:</span> <span class="n">temporal_text</span><span class="p">(</span><span class="n">yearly</span><span class="p">,</span> <span class="n">score_forecasts</span><span class="p">,</span> <span class="n">trend_model</span><span class="p">,</span> <span class="n">score_backtest</span><span class="p">),</span>
-        <span class="s2">"spatial"</span><span class="p">:</span> <span class="n">spatial_text</span><span class="p">(</span><span class="n">origin_clusters</span><span class="p">),</span>
+        <span class="s2">"spatial"</span><span class="p">:</span> <span class="n">spatial_text</span><span class="p">(</span><span class="n">dashboard_tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">]),</span>
     <span class="p">}</span>
     <span class="n">numbers</span> <span class="o">=</span> <span class="n">key_numbers</span><span class="p">(</span><span class="n">clean_data</span><span class="p">)</span>
     <span class="c1"># Static copy of the dashboard in presentation/, written at each run</span>
@@ -11554,7 +11802,7 @@ a.anchor-link {
             <span class="n">yearly_figure</span><span class="p">,</span>
             <span class="n">rules_table</span><span class="p">,</span>
             <span class="n">k_scores</span><span class="p">,</span>
-            <span class="n">origin_clusters</span><span class="p">,</span>
+            <span class="n">dashboard_tables</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span>
             <span class="n">country_profile</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="n">app</span> <span class="o">=</span> <span class="n">build_dashboard</span><span class="p">(</span><span class="n">dashboard_tables</span><span class="p">,</span> <span class="n">temporal_figures</span><span class="p">,</span> <span class="n">reading_texts</span><span class="p">,</span> <span class="n">numbers</span><span class="p">)</span>
@@ -14931,6 +15179,340 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 <thead>
 <tr style="text-align: right;">
 <th></th>
+<th>nearest_origin</th>
+<th>nearest_km</th>
+</tr>
+<tr>
+<th>country_of_origin</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>El Salvador</th>
+<td>Guatemala</td>
+<td>264.0</td>
+</tr>
+<tr>
+<th>Guatemala</th>
+<td>El Salvador</td>
+<td>264.0</td>
+</tr>
+<tr>
+<th>Nicaragua</th>
+<td>Honduras</td>
+<td>283.0</td>
+</tr>
+<tr>
+<th>Honduras</th>
+<td>Nicaragua</td>
+<td>283.0</td>
+</tr>
+<tr>
+<th>Costa Rica</th>
+<td>Nicaragua</td>
+<td>381.0</td>
+</tr>
+<tr>
+<th>Kenya</th>
+<td>Uganda</td>
+<td>643.0</td>
+</tr>
+<tr>
+<th>Uganda</th>
+<td>Kenya</td>
+<td>643.0</td>
+</tr>
+<tr>
+<th>Tanzania</th>
+<td>Malawi</td>
+<td>768.0</td>
+</tr>
+<tr>
+<th>Malawi</th>
+<td>Tanzania</td>
+<td>768.0</td>
+</tr>
+<tr>
+<th>Thailand</th>
+<td>Vietnam</td>
+<td>808.0</td>
+</tr>
+<tr>
+<th>Vietnam</th>
+<td>Thailand</td>
+<td>808.0</td>
+</tr>
+<tr>
+<th>Myanmar</th>
+<td>Thailand</td>
+<td>856.0</td>
+</tr>
+<tr>
+<th>Ethiopia</th>
+<td>Kenya</td>
+<td>1059.0</td>
+</tr>
+<tr>
+<th>Colombia</th>
+<td>Costa Rica</td>
+<td>1191.0</td>
+</tr>
+<tr>
+<th>Taiwan</th>
+<td>Philippines</td>
+<td>1206.0</td>
+</tr>
+<tr>
+<th>Philippines</th>
+<td>Taiwan</td>
+<td>1206.0</td>
+</tr>
+<tr>
+<th>Peru</th>
+<td>Colombia</td>
+<td>1532.0</td>
+</tr>
+<tr>
+<th>Haiti</th>
+<td>Nicaragua</td>
+<td>1539.0</td>
+</tr>
+<tr>
+<th>Mexico</th>
+<td>Guatemala</td>
+<td>1556.0</td>
+</tr>
+<tr>
+<th>China</th>
+<td>Myanmar</td>
+<td>1744.0</td>
+</tr>
+<tr>
+<th>Indonesia</th>
+<td>Philippines</td>
+<td>1749.0</td>
+</tr>
+<tr>
+<th>Brazil</th>
+<td>Peru</td>
+<td>2574.0</td>
+</tr>
+<tr>
+<th>United States (Hawaii)</th>
+<td>Mexico</td>
+<td>5470.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>groups</th>
+<th>noise_origins</th>
+<th>noise_list</th>
+<th>group_list</th>
+</tr>
+<tr>
+<th>eps_km</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>500</th>
+<td>1</td>
+<td>18</td>
+<td>Ethiopia, Kenya, Uganda, Colombia, China, Indonesia, Thailand, Peru, Brazil, Tanzania, Vietnam, Taiwan, United States (Hawaii), Malawi, Mexico, Philippines, Myanmar, Haiti</td>
+<td>Group 1 (El Salvador, Costa Rica, Guatemala, Honduras, Nicaragua)</td>
+</tr>
+<tr>
+<th>1000</th>
+<td>3</td>
+<td>11</td>
+<td>Ethiopia, Colombia, China, Indonesia, Peru, Brazil, Taiwan, United States (Hawaii), Mexico, Philippines, Haiti</td>
+<td>Group 1 (Kenya, Uganda, Tanzania, Malawi) | Group 2 (El Salvador, Costa Rica, Guatemala, Honduras, Nicaragua) | Group 3 (Thailand, Vietnam, Myanmar)</td>
+</tr>
+<tr>
+<th>1500</th>
+<td>3</td>
+<td>7</td>
+<td>China, Indonesia, Peru, Brazil, United States (Hawaii), Mexico, Haiti</td>
+<td>Group 1 (Ethiopia, Kenya, Uganda, Tanzania, Malawi) | Group 2 (Colombia, El Salvador, Costa Rica, Guatemala, Honduras, Nicaragua) | Group 3 (Thailand, Vietnam, Taiwan, Philippines, Myanmar)</td>
+</tr>
+<tr>
+<th>2000</th>
+<td>3</td>
+<td>2</td>
+<td>Brazil, United States (Hawaii)</td>
+<td>Group 1 (Ethiopia, Kenya, Uganda, Tanzania, Malawi) | Group 2 (Colombia, El Salvador, Costa Rica, Peru, Guatemala, Mexico, Honduras, Nicaragua, Haiti) | Group 3 (China, Indonesia, Thailand, Vietnam, Taiwan, Philippines, Myanmar)</td>
+</tr>
+<tr>
+<th>2500</th>
+<td>3</td>
+<td>2</td>
+<td>Brazil, United States (Hawaii)</td>
+<td>Group 1 (Ethiopia, Kenya, Uganda, Tanzania, Malawi) | Group 2 (Colombia, El Salvador, Costa Rica, Peru, Guatemala, Mexico, Honduras, Nicaragua, Haiti) | Group 3 (China, Indonesia, Thailand, Vietnam, Taiwan, Philippines, Myanmar)</td>
+</tr>
+<tr>
+<th>3000</th>
+<td>3</td>
+<td>1</td>
+<td>United States (Hawaii)</td>
+<td>Group 1 (Ethiopia, Kenya, Uganda, Tanzania, Malawi) | Group 2 (Colombia, El Salvador, Costa Rica, Peru, Brazil, Guatemala, Mexico, Honduras, Nicaragua, Haiti) | Group 3 (China, Indonesia, Thailand, Vietnam, Taiwan, Philippines, Myanmar)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>origins</th>
+<th>lots</th>
+<th>latitude</th>
+<th>longitude</th>
+<th>mean_score</th>
+<th>pct_exemplary</th>
+<th>pct_commercial</th>
+<th>mean_altitude</th>
+<th>origin_list</th>
+</tr>
+<tr>
+<th>dbscan</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Group 1</th>
+<td>5</td>
+<td>146</td>
+<td>-1.83</td>
+<td>35.98</td>
+<td>83.58</td>
+<td>23.64</td>
+<td>0.80</td>
+<td>1613.00</td>
+<td>Ethiopia, Kenya, Uganda, Tanzania, Malawi</td>
+</tr>
+<tr>
+<th>Group 2</th>
+<td>9</td>
+<td>771</td>
+<td>11.71</td>
+<td>-84.28</td>
+<td>81.44</td>
+<td>7.00</td>
+<td>20.77</td>
+<td>1309.67</td>
+<td>Colombia, El Salvador, Costa Rica, Peru, Guatemala, Mexico, Honduras, Nicaragua, Haiti</td>
+</tr>
+<tr>
+<th>Group 3</th>
+<td>7</td>
+<td>164</td>
+<td>17.64</td>
+<td>109.44</td>
+<td>81.99</td>
+<td>3.97</td>
+<td>8.67</td>
+<td>1184.86</td>
+<td>China, Indonesia, Thailand, Vietnam, Taiwan, Philippines, Myanmar</td>
+</tr>
+<tr>
+<th>Noise (no close neighbor)</th>
+<td>2</td>
+<td>205</td>
+<td>2.83</td>
+<td>-103.80</td>
+<td>82.12</td>
+<td>9.90</td>
+<td>13.20</td>
+<td>790.00</td>
+<td>Brazil, United States (Hawaii)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
 <th>inertia</th>
 <th>inertia_drop</th>
 <th>smallest_cluster</th>
@@ -15090,9 +15672,77 @@ merge_quality_classes: after {'Commercial': 178, 'Specialty': 1023, 'Exemplary':
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>kmeans</th>
+<th>Cluster 1</th>
+<th>Cluster 2</th>
+<th>Cluster 3</th>
+<th>Cluster 4</th>
+</tr>
+<tr>
+<th>dbscan</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Group 1</th>
+<td>Ethiopia, Kenya, Uganda</td>
+<td>Tanzania, Malawi</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<th>Group 2</th>
+<td></td>
+<td>Colombia, El Salvador, Costa Rica, Peru, Guatemala</td>
+<td></td>
+<td>Mexico, Honduras, Nicaragua, Haiti</td>
+</tr>
+<tr>
+<th>Group 3</th>
+<td></td>
+<td>Indonesia</td>
+<td>China, Thailand, Vietnam, Taiwan, Philippines, Myanmar</td>
+<td></td>
+</tr>
+<tr>
+<th>Noise (no close neighbor)</th>
+<td></td>
+<td>Brazil</td>
+<td></td>
+<td>United States (Hawaii)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Static copy of the dashboard written to ../presentation/Ouabdesselam_dashboard.html
-Dash app running on http://127.0.0.1:8050/
+Dashboard not started (RUN_DASHBOARD=0). Its static copy is in presentation/Ouabdesselam_dashboard.html
 </pre>
 </div>
 </div>
