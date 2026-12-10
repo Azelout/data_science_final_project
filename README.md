@@ -201,7 +201,7 @@ flowchart LR
 | Selection | Download the two CSV files, join them on `lot_id` and explore the 26 columns (types, missing values, range of each variable) | `download_data`, `load_data`, `explore_data` |
 | Preprocessing | One function per decision. Remove the robusta lots and the lot with no country, fix the wrong countries (the lot from "Central America" is removed), set impossible altitudes and moisture values to NaN, read the first year of `harvest_year`, merge Presidential into Exemplary. A log table shows what each step changed | `preprocess_data`, `flag_robusta`, `drop_unusable_lots`, `fix_countries`, `clean_altitude`, `clean_moisture`, `parse_harvest_year`, `merge_quality_classes` |
 | Transformation | Group the lots by origin and by processing method. Turn each lot into a basket of items (country, variety, method, altitude band, class). Build one row per grading year, and one row per origin with its position and quality profile | `quality_profile`, `build_items`, `yearly_summary`, `country_centroids`, `origin_profile`, `scale_features` |
-| Mining | Gap between the best and the worst group, Apriori (checked with FP-Growth), linear trend, moving average and two simple baselines with a backtest, KMeans (checked with DBSCAN) | `mean_gaps`, `mine_quality_rules`, `compare_with_fpgrowth`, `forecast_all`, `backtest`, `cluster_origins`, `dbscan_origins` |
+| Mining | Apriori, linear trend, moving average and two simple baselines with a backtest, DBSCAN on the position (haversine distance) then KMeans on the position and the quality | `mine_quality_rules`, `forecast_all`, `backtest`, `dbscan_origins`, `cluster_origins`, `compare_dbscan_kmeans` |
 | Interpretation | One markdown cell per indicator and per result, Plotly charts with titles and units, and a Dash dashboard with one tab per query | the `plot_` functions, `build_dashboard`, `export_dashboard_html` |
 
 ## Main results
@@ -228,9 +228,10 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 
 ### Query 4. Spatial (clustering of the origins)
 
-- KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (k chosen with the elbow of the inertia), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
+- Step 1, DBSCAN on the position only, with the haversine distance and eps = 2000 km (chosen with the distance of each origin to its nearest neighbor). It finds three groups, East Africa (5 origins, 23.6 % Exemplary), Central and South America (9 origins, 20.8 % Commercial) and Asia (7 origins). Brazil and Hawaii are far from every other origin, so DBSCAN leaves them alone (noise).
+- Step 2, KMeans with k = 4, on the position, the quality and the altitude of the 23 origins with at least 5 lots (k chosen with the elbow of the inertia), gives four clusters. East Africa (Ethiopia, Kenya, Uganda, mean score 84.61, 38.6 % Exemplary), a tropical belt of regular Specialty origins (9 origins), Asia (6 origins), and Mexico, Honduras, Nicaragua, Haiti and Hawaii (28.9 % Commercial).
 - We run KMeans with 100 starts instead of 10. With 10 starts, only 25 % of 20 random seeds give the main solution, against 90 % with 100 starts.
-- East Africa stands out with every method (KMeans, DBSCAN and the clusters on taste, where Peru joins it). DBSCAN on the position only adds Tanzania and Malawi to this group, and its share of Exemplary lots falls to 23.6 %. So the high quality comes from Ethiopia, Kenya and Uganda, not from the whole region.
+- Comparing the two steps shows what the quality adds to the map. The East African group of DBSCAN splits in two with KMeans: Tanzania (2.5 % Exemplary) and Malawi (0 %) leave Ethiopia, Kenya and Uganda. So the high quality comes from these three origins, not from the whole region. In the same way, the American group splits between the Specialty origins (Colombia, Costa Rica, Guatemala, ...) and the origins with many Commercial lots (Mexico, Honduras, Nicaragua, Haiti).
 
 ## Limits
 
@@ -245,4 +246,4 @@ The numbers come from the executed notebook, on the 1307 lots kept after the pre
 - Notebook: [notebooks/Ouabdesselam_notebook.ipynb](notebooks/Ouabdesselam_notebook.ipynb)
 - Dashboard, static copy: [presentation/Ouabdesselam_dashboard.html](presentation/Ouabdesselam_dashboard.html). GitHub does not display HTML pages, so download the file and open it in a browser. The charts stay interactive (hover, zoom), but the settings and the click on the map need the Python server.
 - Dashboard, printed from the live app: [presentation/Ouabdesselam_dashboard.pdf](presentation/Ouabdesselam_dashboard.pdf), one page per tab
-- Slides: [presentation/Ouabdesselam_slides.pdf](presentation/Ouabdesselam_slides.pdf), 8 slides for a 5-minute talk, then backup slides for the questions. Source in [presentation/Ouabdesselam_slides.tex](presentation/Ouabdesselam_slides.tex), speaker notes in [presentation/Ouabdesselam_slides_notes.pdf](presentation/Ouabdesselam_slides_notes.pdf)
+- Slides: [presentation/Ouabdesselam_slides.pdf](presentation/Ouabdesselam_slides.pdf), 9 slides for a 5-minute talk, then backup slides for the questions. Source in [presentation/Ouabdesselam_slides.tex](presentation/Ouabdesselam_slides.tex), speaker notes in [presentation/Ouabdesselam_slides_notes.pdf](presentation/Ouabdesselam_slides_notes.pdf)

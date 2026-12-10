@@ -262,8 +262,40 @@
   The main limit. 8 points are very few, and each year has a different mix of countries.
 }
 
-% Slide 7 (40 s)
-\begin{frame}{Query 4. Four groups of origins, and East Africa stands apart}
+% Slide 7 (30 s)
+\begin{frame}{Query 4, step 1. On the map alone, DBSCAN finds three continents}
+  \begin{columns}[c]
+    \begin{column}{0.71\textwidth}
+      \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/dbscan_map.pdf}
+    \end{column}
+    \begin{column}{0.27\textwidth}
+      \small
+      DBSCAN on latitude and longitude only, haversine distance, eps = 2000\,km (23 origins)
+      \medskip
+
+      \begin{enumerate}
+        \item East Africa, 83.58, 23.6\,\% Exemplary
+        \item Central and South America, 81.44, 20.8\,\% Commercial
+        \item Asia, 81.99
+      \end{enumerate}
+
+      Noise. Brazil and Hawaii, no origin within 2000\,km.
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{
+  Speaker: owner of query 4 (spatial). About 30 seconds.
+
+  The region is free text, so we place each origin at the center of its country.
+  Step 1 uses DBSCAN, the spatial clustering method of the course, on the position only.
+  The distance is the real distance on the Earth, so eps is in kilometers.
+  Almost every origin has a neighbor closer than 1750 km, then the distance jumps, so we take eps = 2000 km.
+  DBSCAN finds the three coffee continents by itself. East Africa has the best scores, the Americas the most Commercial lots.
+  Brazil and Hawaii are far from every other origin, so they stay alone.
+}
+
+% Slide 8 (35 s)
+\begin{frame}{Query 4, step 2. With the quality, KMeans splits East Africa in two}
   \begin{columns}[c]
     \begin{column}{0.71\textwidth}
       \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/cluster_map.pdf}
@@ -283,18 +315,45 @@
   \end{columns}
 \end{frame}
 \note{
-  Speaker: owner of query 4 (spatial). About 40 seconds.
+  Speaker: owner of query 4 (spatial). About 35 seconds.
 
-  The region is free text, so we place each origin at the center of its country.
-  For each origin with at least 5 lots, we take its position, mean score, share of Exemplary lots and mean altitude.
+  Step 2 adds the quality. For each origin, we take its position, mean score, share of Exemplary lots and mean altitude.
   We scale them and run KMeans. The elbow of the inertia gives k = 4.
-  Cluster 1 is East Africa, Ethiopia, Kenya and Uganda, with the best scores.
-  Cluster 2 is the tropical belt, Colombia, Brazil, Peru and others, mostly Specialty.
-  Cluster 3 is Asia. Cluster 4 is Mexico, Honduras, Nicaragua, Haiti and Hawaii, with many Commercial lots.
-  KMeans runs 100 times from random centers and keeps the run with the lowest inertia.
+  Cluster 1 is only Ethiopia, Kenya and Uganda. Tanzania and Malawi, their neighbors in step 1, go to cluster 2.
+  So the quality of East Africa comes from these three origins, not from the whole region.
+  In the same way, the Americas split. Mexico, Honduras, Nicaragua and Haiti form cluster 4, with many Commercial lots.
 }
 
-% Slide 8 (35 s)
+% Slide 9 (35 s)
+\begin{frame}{Going further. Does quality sell better?}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figures/market_quality_price.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      Coffee-shop sales have no lot, origin or score, so we join at the \textbf{country} level
+      (FAOSTAT exports, USDA arabica share), Spearman $\rho$ with bootstrap CI.
+
+      \keynumber{$\rho = 0.07$}{quality vs exported quantity ($p = 0.79$)}
+      \keynumber{$\rho = 0.50$}{quality vs price, 10 arabica exporters ($p = 0.14$, not shown)}
+      \keynumber{$\rho = 0.69$}{arabica share vs price ($p = 0.007$)}
+      {\footnotesize\color{muted} Context only: not a model feature (one value per country, already in the one-hot country).}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{
+  Speaker: team leader. About 35 seconds.
+
+  Sales data of coffee shops have no lot, no origin and no score, so they cannot be joined to our lots.
+  The only key we share with market data is the country. So we compare countries, with FAOSTAT exports and the USDA arabica share.
+  Better countries do not export more coffee, rho is 0.07.
+  On the 10 big arabica exporters, quality and price go together, rho 0.50, but with 10 countries it is not significant.
+  The arabica share explains the price much better, rho 0.69. Uganda scores high, but it exports mostly robusta, at the lowest price.
+  This is context only, it is not a feature of the model.
+}
+
+% Slide 10 (35 s)
 \begin{frame}{A great coffee is first a question of origin}
   \begin{columns}[c]
     \begin{column}{0.5\textwidth}
