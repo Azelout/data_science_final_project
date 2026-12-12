@@ -164,8 +164,6 @@ data_science_final_project/
 │   ├── Ouabdesselam_dashboard.pdf        live dashboard printed from the browser, one page per tab
 │   ├── Ouabdesselam_slides.tex           source of the slides (LaTeX Beamer)
 │   ├── Ouabdesselam_slides.pdf           slides of the talk, built from the source
-│   ├── Ouabdesselam_slides_notes.tex     same slides with the speech of each one (to rehearse)
-│   ├── Ouabdesselam_slides_notes.pdf     speaker notes, built from the source
 │   └── figures/                          figures of the slides (PDF from the notebook) and a dashboard screenshot
 ├── .gitignore                            files that git does not track (.venv, LaTeX build files, lecture notes)
 ├── .python-version                       Python version used by uv (3.14)
